@@ -27,7 +27,7 @@ export const resumeData = {
   title: 'Staff Backend Engineer | Forward Deployed Engineer',
 
   summary: [
-    'I build trading systems in Rust and TypeScript. I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network.',
+    'I build trading systems in Rust and TypeScript. I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots. Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
   ],
 
   experience: [
@@ -59,6 +59,7 @@ export const resumeData = {
             'Built Shogun, a Solana and EVM trading bot serving 50,000+ users. Reduced swap latency with direct RPC calls, quote management and regional routing.',
             'Built swap SDKs and transaction indexers across 8+ chains. Integrated Jupiter, Raydium, 1inch, ParaSwap and deBridge, and added Jito protection for Solana trades.',
             'Built asynchronous Rust services with idempotent writes and backpressure. Exposed trading data through REST and WebSocket APIs.',
+            'Also developed https://trade.thepitapp.xyz/ and https://riskoff.ai, a service for sentiment trading on HyperLiquid with agent wallets/bots, web interfaces and Android/iOS apps. Implemented take-profit and stop-loss orders and integrated Privy wallet authentication, social trading and sentiment analysis. Built a Telegram trading bot and tracker for token developers’ trades, transfers and posts on X. Traders could buy or sell directly from alerts.',
           ],
         },
         {
