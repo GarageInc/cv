@@ -27,7 +27,7 @@ export const resumeData = {
   title: 'Staff Backend Engineer | Forward Deployed Engineer',
 
   summary: [
-    'I build trading systems in Rust and TypeScript. I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots. Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
+    'I build trading systems in Go, Rust, Python and TypeScript (NodeJS, React, Angular). I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots. Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
   ],
 
   experience: [
@@ -41,6 +41,7 @@ export const resumeData = {
           location: '',
           highlights: [
             'Built Solana and EVM trading services for a platform that tracked 65,000 wallets. Implemented take-profit and stop-loss orders and integrated Privy wallet authentication.',
+            'Developed Go services for trading workflows, using gRPC for service communication and WebSockets for real-time updates.',
             'Indexed trades, transfers and launches for 30,000 meme tokens daily. Fixed attribution for delegated Solana swaps so wallet analytics credited the token owner.',
             'Built a Telegram trading bot and tracker for token developers’ trades, transfers and posts on X. Traders could buy or sell directly from alerts.',
           ],
@@ -59,6 +60,7 @@ export const resumeData = {
             'Built Shogun, a Solana and EVM trading bot serving 50,000+ users. Reduced swap latency with direct RPC calls, quote management and regional routing.',
             'Built swap SDKs and transaction indexers across 8+ chains. Integrated Jupiter, Raydium, 1inch, ParaSwap and deBridge, and added Jito protection for Solana trades.',
             'Built asynchronous Rust services with idempotent writes and backpressure. Exposed trading data through REST and WebSocket APIs.',
+            'Developed Go services for Haqq Network, using gRPC for service communication and WebSockets to deliver real-time blockchain data.',
             'Also developed https://trade.thepitapp.xyz/ and https://riskoff.ai, a service for sentiment trading on HyperLiquid with agent wallets/bots, web interfaces and Android/iOS apps. Implemented take-profit and stop-loss orders and integrated Privy wallet authentication, social trading and sentiment analysis. Built a Telegram trading bot and tracker for token developers’ trades, transfers and posts on X. Traders could buy or sell directly from alerts.',
           ],
         },
@@ -183,10 +185,10 @@ export const resumeData = {
   ] as ExperienceEntry[],
 
   skills: [
-    { category: 'Languages', skills: ['Rust (Tokio)', 'TypeScript', 'JavaScript', 'SQL', 'Solidity'] },
+    { category: 'Languages', skills: ['Go', 'Rust (Tokio)', 'TypeScript', 'JavaScript', 'SQL', 'Solidity', 'Python'] },
     { category: 'APIs & data', skills: ['Node.js', 'REST', 'OpenAPI', 'gRPC', 'WebSockets', 'PostgreSQL', 'ClickHouse', 'Redis', 'Kafka', 'RabbitMQ'] },
     { category: 'Infrastructure', skills: ['Docker', 'Kubernetes', 'AWS', 'GCP', 'CI/CD', 'Prometheus', 'Grafana'] },
-    { category: 'Frontend & testing', skills: ['React', 'Next.js', 'Jest', 'Playwright'] },
+    { category: 'Frontend & testing', skills: ['React', 'Next.js', 'Angular', 'Jest', 'Playwright'] },
   ] as SkillGroup[],
 
   education: {
