@@ -1,0 +1,288 @@
+/* ─── Man-page Resume (inspired by classic Unix man(7) layout) ─── */
+:root {
+  --ink: #222222;
+  --muted: #cccccc;
+  --paper: #ffffff;
+  --paper-edge: #e5e5e5;
+  --link: #222222;
+  --toolbar-bg: rgba(255, 255, 255, 0.94);
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --man-indent: 50px;
+  --man-indent-2: 70px;
+  --man-indent-3: 90px;
+  --man-width: 575px;
+  --man-width-2: 525px;
+  --man-width-3: 475px;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.4;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a,
+a:active,
+a:visited {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ─── Floating actions (screen only) ─── */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem 0.85rem;
+  padding: 0.65rem 1.25rem;
+  background: var(--toolbar-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--paper-edge);
+}
+
+.toolbar-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  padding: 0.28rem 0.55rem;
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.toolbar-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.toolbar-link {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.toolbar > .toolbar-link:first-child {
+  margin-right: auto;
+}
+
+/* ─── Man page body ─── */
+.man-page {
+  max-width: 720px;
+  margin: 0;
+  padding: 1.25rem 0.75rem 3rem 1.25rem;
+  text-align: left;
+}
+
+.man-header,
+.man-footer {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin: 0.65rem 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.man-footer {
+  margin-top: 1.75rem;
+  color: #888;
+}
+
+.man-page h1 {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 1.15rem 0 0;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.subtext {
+  margin: 0.35rem 0 0 var(--man-indent);
+  max-width: var(--man-width);
+}
+
+.doublesubtext {
+  margin: 0.15rem 0 0 var(--man-indent-2);
+  max-width: var(--man-width-2);
+}
+
+.triplesubtext {
+  margin: 0.15rem 0 0.65rem var(--man-indent-3);
+  max-width: var(--man-width-3);
+}
+
+.triplesubtext p {
+  margin: 0 0 0.35rem;
+}
+
+.triplesubtext p:last-child {
+  margin-bottom: 0;
+}
+
+.bottomcut {
+  margin-bottom: 0;
+}
+
+.history-entry {
+  margin-bottom: 0.35rem;
+}
+
+.man-table {
+  border-spacing: 2em 0.15em;
+  border-collapse: separate;
+  margin: 0.25rem 0 0 var(--man-indent-3);
+}
+
+.man-table td {
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.man-table td:last-child {
+  white-space: normal;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 720px) {
+  body {
+    font-size: 12px;
+  }
+
+  .man-page {
+    padding: 0.85rem 1rem 2.5rem;
+  }
+
+  .subtext,
+  .doublesubtext,
+  .triplesubtext {
+    margin-left: 1.1rem;
+    max-width: none;
+  }
+
+  .doublesubtext {
+    margin-left: 1.6rem;
+  }
+
+  .triplesubtext {
+    margin-left: 2rem;
+  }
+
+  .man-table {
+    margin-left: 1.6rem;
+    border-spacing: 1em 0.15em;
+    display: block;
+  }
+
+  .man-table tbody,
+  .man-table tr,
+  .man-table td {
+    display: block;
+  }
+
+  .man-table td:first-child {
+    margin-top: 0.35rem;
+  }
+
+  .man-header,
+  .man-footer {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .man-header span:last-child,
+  .man-footer span:last-child {
+    display: none;
+  }
+}
+
+/* ─── Print / PDF export ─── */
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+    font-size: 10pt;
+    color: #000;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print,
+  .toolbar {
+    display: none !important;
+  }
+
+  .man-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .man-page h1 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .history-entry,
+  .triplesubtext {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+}

@@ -32,14 +32,6 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install PDF dependencies
-        run: python3 -m pip install -r scripts/requirements-pdf.txt
-
       - name: Build
         run: bun run build
 

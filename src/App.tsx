@@ -1,14 +1,15 @@
 import { useCallback } from 'react';
 import { resumeData } from './data/resumeData';
 import type { ResumeProfile } from './data/profileData';
+import { exportPdf } from './exportPdf';
 
 function App({ profile }: { profile?: ResumeProfile }) {
   // Uses the browser's own print-to-PDF pipeline so the exported file contains
   // real, selectable text. Canvas-based exporters (html2pdf/html2canvas) emit a
   // rasterized image, which applicant tracking systems parse as a blank page.
   const exportPDF = useCallback(() => {
-    window.print();
-  }, []);
+    exportPdf(profile);
+  }, [profile]);
 
   return (
     <>
@@ -23,11 +24,11 @@ function App({ profile }: { profile?: ResumeProfile }) {
           <a href="#education">Education</a>
           {profile && <a href="#contact">Contact</a>}
         </nav>
-        <a
-          href={`${import.meta.env.BASE_URL}${profile ? '' : 'anonymous/'}resume.pdf`}
+        <button
+          type="button"
+          onClick={exportPDF}
           className="export-btn"
-          download
-          aria-label="Download resume as PDF"
+          aria-label="Export resume as PDF"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
@@ -35,7 +36,7 @@ function App({ profile }: { profile?: ResumeProfile }) {
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
           PDF
-        </a>
+        </button>
       </header>
 
       <main className="resume-page">
@@ -55,19 +56,6 @@ function App({ profile }: { profile?: ResumeProfile }) {
             <a href={profile.contact.telegram} target="_blank" rel="noopener noreferrer">{profile.contact.telegram.replace('https://', '')}</a>
           </address>}
           <div className="doc-actions">
-            <button
-              onClick={exportPDF}
-              className="doc-export-btn"
-              aria-label="Export resume as PDF"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="12" y1="18" x2="12" y2="12" />
-                <polyline points="9 15 12 18 15 15" />
-              </svg>
-              Export PDF
-            </button>
             {profile?.googleDocsUrl && (
               <a
                 href={profile.googleDocsUrl}
@@ -89,6 +77,9 @@ function App({ profile }: { profile?: ResumeProfile }) {
                 Anonymous CV
               </a>
             )}
+            <a className="doc-anonymous-link" href={`${import.meta.env.BASE_URL}man/`}>
+              Man-page CV
+            </a>
           </div>
         </div>
 
@@ -185,7 +176,7 @@ function App({ profile }: { profile?: ResumeProfile }) {
             </div>
             <div className="contact-item">
               <span className="contact-item-label">Telegram</span>
-              <a href={profile.contact.telegram} target="_blank" rel="noopener noreferrer" className="contact-item-value">@{profile.contact.telegram.split('/').pop()}</a>
+              <a href={profile.contact.telegram} target="_blank" rel="noopener noreferrer" className="contact-item-value">{profile.contact.telegram.replace(/^https?:\/\//, '')}</a>
             </div>
             <div className="contact-item">
               <span className="contact-item-label">LinkedIn</span>

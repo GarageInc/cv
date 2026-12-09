@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && bun run export:pdf",
+    "build": "tsc -b && vite build",
     "export:pdf": "python3 scripts/export-pdf.py",
     "preview": "vite preview",
     "deploy": "gh-pages -d dist"

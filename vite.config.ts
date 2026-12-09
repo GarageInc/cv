@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         anonymous: 'anonymous/index.html',
+        man: 'man/index.html',
       },
     },
   },

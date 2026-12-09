@@ -16,7 +16,7 @@ export interface ResumeProfile {
 export const profileData: ResumeProfile = {
   name: 'Rinat Fihtengolts',
   initials: 'RF',
-  location: 'Dubai, UAE',
+  location: 'Remote',
   googleDocsUrl: 'https://docs.google.com/document/d/1KZ1LqlrReOTqxsUlWmWCTu0w60O-I-4kw_MlfuNSx0w/edit',
   contact: {
     telegram: 'https://t.me/rfihtengolts',
