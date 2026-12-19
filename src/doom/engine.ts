@@ -1,3 +1,19 @@
+import trooUrl from './assets/trooa1.png';
+import sargUrl from './assets/sarga1.png';
+import gunUrl from './assets/shtga0.png';
+import gunFlashUrl from './assets/shtgb0.png';
+import pistolUrl from './assets/pisga0.png';
+import pistolFlashUrl from './assets/pisgb0.png';
+import chaingunUrl from './assets/chgga0.png';
+import chaingunFlashUrl from './assets/chgfa0.png';
+import wallUrl from './assets/brown1.png';
+
+const WEAPONS = [
+  { name: 'Pistol', art: 0, cooldown: 0.34, damage: 1, spread: 0.18, sound: 'pistol' },
+  { name: 'Shotgun', art: 1, cooldown: 0.72, damage: 3, spread: 0.34, sound: 'shotgun' },
+  { name: 'Chaingun', art: 2, cooldown: 0.11, damage: 1, spread: 0.14, sound: 'pistol' },
+] as const;
+
 const MAP = [
   '########################',
   '#..........#...........#',
@@ -26,6 +42,7 @@ const TURN_SPEED = 2.2;
 export interface HudState {
   health: number;
   ammo: number;
+  weapon: string;
   kills: number;
   hurt: boolean;
   dead: boolean;
@@ -67,6 +84,16 @@ function blocked(x: number, y: number, radius = 0.22): boolean {
   );
 }
 
+function loadImage(src: string) {
+  const image = new Image();
+  image.src = src;
+  return image;
+}
+
+function ready(image: HTMLImageElement) {
+  return image.complete && image.naturalWidth > 0;
+}
+
 function lineClear(ax: number, ay: number, bx: number, by: number): boolean {
   const dx = bx - ax;
   const dy = by - ay;
@@ -86,7 +113,10 @@ export class CorridorGame {
   angle = 0;
   health = 100;
   ammo = 12;
+  weapon = 0;
+  ammoPool = [50, 16, 80];
   kills = 0;
+  sounds: string[] = [];
   fireCooldown = 0;
   hurtFlash = 0;
   muzzle = 0;
@@ -96,6 +126,13 @@ export class CorridorGame {
   shots: Shot[] = [];
   private zbuffer = new Float32Array(WIDTH);
   private sprite = this.makeSprite();
+  private wall = loadImage(wallUrl);
+  private monsterArt = [loadImage(trooUrl), loadImage(sargUrl)];
+  private guns = [
+    [loadImage(pistolUrl), loadImage(pistolFlashUrl)],
+    [loadImage(gunUrl), loadImage(gunFlashUrl)],
+    [loadImage(chaingunUrl), loadImage(chaingunFlashUrl)],
+  ];
 
   constructor() {
     this.reset();
@@ -106,8 +143,11 @@ export class CorridorGame {
     this.y = 1.5;
     this.angle = 0;
     this.health = 100;
-    this.ammo = 12;
+    this.weapon = 0;
+    this.ammoPool = [50, 16, 80];
+    this.ammo = this.ammoPool[0];
     this.kills = 0;
+    this.sounds = [];
     this.fireCooldown = 0;
     this.hurtFlash = 0;
     this.muzzle = 0;
@@ -131,6 +171,7 @@ export class CorridorGame {
     return {
       health: Math.round(this.health),
       ammo: this.ammo,
+      weapon: WEAPONS[this.weapon].name,
       kills: this.kills,
       hurt: this.hurtFlash > 0,
       dead: this.dead,
@@ -143,16 +184,32 @@ export class CorridorGame {
     this.angle += deltaX * 0.0032;
   }
 
+  switchWeapon(direction: number) {
+    if (this.dead) return;
+    this.weapon = (this.weapon + direction + WEAPONS.length) % WEAPONS.length;
+    this.ammo = this.ammoPool[this.weapon];
+    this.sounds.push('switch');
+  }
+
+  drainSounds() {
+    const sounds = this.sounds;
+    this.sounds = [];
+    return sounds;
+  }
+
   fire() {
     if (this.dead || this.fireCooldown > 0) return;
-    if (this.ammo <= 0) {
-      this.ammo = 12;
-      this.fireCooldown = 0.7;
+    const weapon = WEAPONS[this.weapon];
+    if (this.ammoPool[this.weapon] <= 0) {
+      this.fireCooldown = 0.28;
+      this.sounds.push('empty');
       return;
     }
-    this.ammo -= 1;
-    this.fireCooldown = 0.28;
-    this.muzzle = 0.08;
+    this.ammoPool[this.weapon] -= 1;
+    this.ammo = this.ammoPool[this.weapon];
+    this.fireCooldown = weapon.cooldown;
+    this.muzzle = 0.09;
+    this.sounds.push(weapon.sound);
     const dirX = Math.cos(this.angle);
     const dirY = Math.sin(this.angle);
     let best: Monster | null = null;
@@ -164,7 +221,7 @@ export class CorridorGame {
       const dist = Math.hypot(dx, dy);
       const facing = Math.atan2(dy, dx) - this.angle;
       const wrapped = Math.atan2(Math.sin(facing), Math.cos(facing));
-      if (Math.abs(wrapped) > 0.2 + 0.28 / Math.max(dist, 0.4)) continue;
+      if (Math.abs(wrapped) > weapon.spread + 0.28 / Math.max(dist, 0.4)) continue;
       if (!lineClear(this.x, this.y, monster.x, monster.y)) continue;
       if (dist < bestDist) {
         best = monster;
@@ -172,9 +229,10 @@ export class CorridorGame {
       }
     }
     if (best) {
-      best.hp -= 1;
+      best.hp -= weapon.damage;
       best.hurt = 0.12;
       this.shots.push({ x: best.x, y: best.y, life: 0.12 });
+      this.sounds.push(best.hp <= 0 ? 'hit' : 'pain');
       if (best.hp <= 0) {
         best.alive = false;
         this.kills += 1;
@@ -206,6 +264,7 @@ export class CorridorGame {
     if (this.keys.has('a')) strafe -= 1;
     if (this.keys.has('arrowleft')) this.angle -= TURN_SPEED * dt;
     if (this.keys.has('arrowright')) this.angle += TURN_SPEED * dt;
+    if (this.keys.has(' ') && WEAPONS[this.weapon].name === 'Chaingun') this.fire();
 
     const dirX = Math.cos(this.angle);
     const dirY = Math.sin(this.angle);
@@ -232,6 +291,7 @@ export class CorridorGame {
       if (seesPlayer && dist < 1.05 && monster.cooldown === 0) {
         this.health = Math.max(0, this.health - (monster.kind === 0 ? 5 : 3));
         this.hurtFlash = 0.22;
+        this.sounds.push('hurt');
         monster.cooldown = 1.7;
         if (this.health === 0) this.dead = true;
       }
@@ -262,6 +322,8 @@ export class CorridorGame {
       }
     }
 
+    ctx.putImageData(image, 0, 0);
+
     for (let col = 0; col < WIDTH; col += 1) {
       const rayAngle = this.angle - FOV / 2 + (col / WIDTH) * FOV;
       const hit = this.cast(rayAngle);
@@ -272,27 +334,37 @@ export class CorridorGame {
       const end = Math.min(HEIGHT - 1, Math.floor(HEIGHT / 2 + wallH / 2));
       const fog = Math.max(0.18, 1 - dist / 14);
       const base = hit.side === 1 ? 0.72 : 1;
-      const tint = ((hit.mapX * 13 + hit.mapY * 7) % 5) * 8;
-      for (let y = start; y <= end; y += 1) {
-        const i = (y * WIDTH + col) * 4;
-        const band = ((y - start) / Math.max(1, end - start)) * 30;
-        data[i] = (118 + tint - band) * fog * base;
-        data[i + 1] = (62 + tint * 0.4 - band * 0.4) * fog * base;
-        data[i + 2] = (38 - band * 0.2) * fog * base;
-        data[i + 3] = 255;
+      if (ready(this.wall)) {
+        const rayDirX = Math.cos(rayAngle);
+        const rayDirY = Math.sin(rayAngle);
+        const hitX = this.x + rayDirX * hit.dist;
+        const hitY = this.y + rayDirY * hit.dist;
+        const wallCoord = hit.side === 0 ? hitY : hitX;
+        let texX = Math.floor((wallCoord - Math.floor(wallCoord)) * this.wall.naturalWidth);
+        if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) {
+          texX = this.wall.naturalWidth - texX - 1;
+        }
+        texX = Math.max(0, Math.min(this.wall.naturalWidth - 1, texX));
+        ctx.drawImage(this.wall, texX, 0, 1, this.wall.naturalHeight, col, start, 1, end - start + 1);
+        ctx.fillStyle = `rgba(6, 3, 2, ${(1 - fog * base) * 0.85})`;
+        ctx.fillRect(col, start, 1, end - start + 1);
+      } else {
+        const tint = ((hit.mapX * 13 + hit.mapY * 7) % 5) * 8;
+        ctx.fillStyle = `rgb(${(118 + tint) * fog * base}, ${(62 + tint * 0.4) * fog * base}, ${38 * fog * base})`;
+        ctx.fillRect(col, start, 1, end - start + 1);
       }
     }
 
-    ctx.putImageData(image, 0, 0);
     this.drawSprites(ctx);
+    this.drawShots(ctx);
     this.drawWeapon(ctx);
     if (this.hurtFlash > 0) {
       ctx.fillStyle = `rgba(140, 12, 8, ${Math.min(0.45, this.hurtFlash * 1.6)})`;
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
     }
     if (this.muzzle > 0) {
-      ctx.fillStyle = 'rgba(255, 214, 120, 0.55)';
-      ctx.fillRect(WIDTH / 2 - 10, HEIGHT / 2 + 18, 20, 16);
+      ctx.fillStyle = 'rgba(255, 214, 120, 0.42)';
+      ctx.fillRect(WIDTH / 2 - 8, HEIGHT / 2 + 22, 16, 12);
     }
     ctx.strokeStyle = '#f3e2b8';
     ctx.lineWidth = 1;
@@ -348,31 +420,83 @@ export class CorridorGame {
       const dy = monster.y - this.y;
       const rel = Math.atan2(Math.sin(Math.atan2(dy, dx) - this.angle), Math.cos(Math.atan2(dy, dx) - this.angle));
       if (Math.abs(rel) > FOV) continue;
-      const size = Math.min(HEIGHT * 0.72, (HEIGHT * 0.78) / Math.max(dist, 0.35));
+      const size = Math.min(HEIGHT * 0.86, (HEIGHT * 0.92) / Math.max(dist, 0.35));
+      const art = this.monsterArt[monster.kind];
+      const aspect = ready(art) ? art.naturalWidth / art.naturalHeight : 1;
+      const drawW = size * aspect;
       const screenX = WIDTH / 2 + Math.tan(rel) * (WIDTH / 2) / Math.tan(FOV / 2);
-      const left = Math.floor(screenX - size / 2);
+      const left = Math.floor(screenX - drawW / 2);
       const top = Math.floor(HEIGHT / 2 - size / 2 + size * 0.08);
-      for (let sx = 0; sx < size; sx += 1) {
-        const col = Math.floor(left + sx);
-        if (col < 0 || col >= WIDTH || dist >= this.zbuffer[col]) continue;
-        const texX = Math.floor((sx / size) * 16);
-        for (let sy = 0; sy < size; sy += 1) {
-          const row = top + sy;
-          if (row < 0 || row >= HEIGHT) continue;
-          const texY = Math.floor((sy / size) * 16);
-          const color = this.sprite[monster.kind][texY * 16 + texX];
-          if (!color) continue;
-          const fog = Math.max(0.25, 1 - dist / 12);
-          ctx.fillStyle = monster.hurt > 0 ? '#f2d2a2' : color;
+      const fog = Math.max(0.28, 1 - dist / 12);
+      if (ready(art)) {
+        for (let sx = 0; sx < drawW; sx += 1) {
+          const col = Math.floor(left + sx);
+          if (col < 0 || col >= WIDTH || dist >= this.zbuffer[col]) continue;
+          const texX = Math.floor((sx / drawW) * art.naturalWidth);
           ctx.globalAlpha = monster.alive ? fog : 0.35;
-          ctx.fillRect(col, row, 1, 1);
+          ctx.drawImage(art, texX, 0, 1, art.naturalHeight, col, top, 1, size);
+        }
+        if (monster.hurt > 0) {
+          ctx.globalAlpha = 0.45;
+          ctx.fillStyle = '#f2d2a2';
+          ctx.fillRect(left, top, drawW, size);
+        }
+      } else {
+        for (let sx = 0; sx < size; sx += 1) {
+          const col = Math.floor(left + sx);
+          if (col < 0 || col >= WIDTH || dist >= this.zbuffer[col]) continue;
+          const texX = Math.floor((sx / size) * 16);
+          for (let sy = 0; sy < size; sy += 1) {
+            const row = top + sy;
+            if (row < 0 || row >= HEIGHT) continue;
+            const texY = Math.floor((sy / size) * 16);
+            const color = this.sprite[monster.kind][texY * 16 + texX];
+            if (!color) continue;
+            ctx.fillStyle = monster.hurt > 0 ? '#f2d2a2' : color;
+            ctx.globalAlpha = monster.alive ? fog : 0.35;
+            ctx.fillRect(col, row, 1, 1);
+          }
         }
       }
     }
     ctx.globalAlpha = 1;
   }
 
+  private drawShots(ctx: CanvasRenderingContext2D) {
+    for (const shot of this.shots) {
+      const dx = shot.x - this.x;
+      const dy = shot.y - this.y;
+      const dist = Math.max(Math.hypot(dx, dy), 0.35);
+      const rel = Math.atan2(Math.sin(Math.atan2(dy, dx) - this.angle), Math.cos(Math.atan2(dy, dx) - this.angle));
+      if (Math.abs(rel) > FOV) continue;
+      const size = Math.max(2, 8 / dist);
+      const screenX = WIDTH / 2 + Math.tan(rel) * (WIDTH / 2) / Math.tan(FOV / 2);
+      const col = Math.round(screenX);
+      if (col < 0 || col >= WIDTH || dist >= this.zbuffer[col]) continue;
+      ctx.fillStyle = '#ffe08a';
+      ctx.fillRect(screenX - size / 2, HEIGHT / 2 - size / 2, size, size);
+    }
+    if (this.muzzle <= 0) return;
+    ctx.strokeStyle = 'rgba(255, 220, 130, 0.9)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const traces = this.weapon === 1 ? [-7, 0, 7] : [0];
+    for (const offset of traces) {
+      ctx.moveTo(WIDTH / 2 + 10, HEIGHT - 22);
+      ctx.lineTo(WIDTH / 2 + offset, HEIGHT / 2 + 6);
+    }
+    ctx.stroke();
+  }
+
   private drawWeapon(ctx: CanvasRenderingContext2D) {
+    const frames = this.guns[this.weapon];
+    const art = this.muzzle > 0 && ready(frames[1]) ? frames[1] : frames[0];
+    if (ready(art)) {
+      const height = this.weapon === 2 ? 64 : 78;
+      const width = height * (art.naturalWidth / art.naturalHeight);
+      ctx.drawImage(art, WIDTH / 2 - width / 2 + 18, HEIGHT - height + 4, width, height);
+      return;
+    }
     ctx.fillStyle = '#2a211c';
     ctx.fillRect(214, 148, 54, 52);
     ctx.fillStyle = '#6d6258';

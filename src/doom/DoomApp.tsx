@@ -2,14 +2,48 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { resumeData } from '../data/resumeData';
 import type { ResumeProfile } from '../data/profileData';
 import { CorridorGame, type HudState } from './engine';
+import licenseUrl from './assets/COPYING.txt?url';
+import emptySound from './assets/dsnoway.wav';
+import hitSound from './assets/dsoof.wav';
+import hurtSound from './assets/dsplpain.wav';
+import painSound from './assets/dspopain.wav';
+import pistolSound from './assets/dspistol.wav';
+import shotgunSound from './assets/dsshotgn.wav';
+import switchSound from './assets/dswpnup.wav';
 
-export default function DoomApp({ profile }: { profile: ResumeProfile }) {
+const SOUND: Record<string, string> = {
+  empty: emptySound,
+  hit: hitSound,
+  hurt: hurtSound,
+  pain: painSound,
+  pistol: pistolSound,
+  shotgun: shotgunSound,
+  switch: switchSound,
+};
+
+function playSound(name: string) {
+  const src = SOUND[name];
+  if (!src) return;
+  const audio = new Audio(src);
+  audio.volume = name === 'switch' || name === 'empty' ? 0.38 : 0.55;
+  void audio.play().catch(() => undefined);
+}
+
+export default function DoomApp({
+  profile,
+  embedded = false,
+  onExit,
+}: {
+  profile: ResumeProfile;
+  embedded?: boolean;
+  onExit?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef(new CorridorGame());
   const hudTimer = useRef(0);
   const [hud, setHud] = useState<HudState>(() => gameRef.current.hud());
-  const [dossierOpen, setDossierOpen] = useState(true);
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
+  const gesture = useRef<{ x: number; y: number; moved: number; switched: boolean; touch: boolean } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -25,6 +59,7 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
       const dt = Math.min(0.05, (now - previous) / 1000);
       previous = now;
       game.update(dt);
+      for (const sound of game.drainSounds()) playSound(sound);
       game.render(context);
       if (now - hudTimer.current > 80) {
         hudTimer.current = now;
@@ -36,11 +71,24 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
 
     const onKey = (event: KeyboardEvent, down: boolean) => {
       const key = event.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', '1', '2', '3'].includes(key)) {
         event.preventDefault();
       }
+      if (down && (key === '1' || key === '2' || key === '3')) {
+        const next = Number(key) - 1;
+        if (next !== game.weapon) {
+          game.switchWeapon(next - game.weapon);
+          setHud(game.hud());
+        }
+        return;
+      }
       if (key === ' ') {
-        if (down) game.fire();
+        if (down) {
+          game.keys.add(' ');
+          game.fire();
+        } else {
+          game.keys.delete(' ');
+        }
         return;
       }
       if (down) game.keys.add(key);
@@ -48,12 +96,22 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
     };
     const onKeyDown = (event: KeyboardEvent) => onKey(event, true);
     const onKeyUp = (event: KeyboardEvent) => onKey(event, false);
+    const onWheel = (event: WheelEvent) => {
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (Math.abs(delta) < 4) return;
+      event.preventDefault();
+      game.switchWeapon(delta > 0 ? 1 : -1);
+      setHud(game.hud());
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     return () => {
       window.cancelAnimationFrame(frame);
+      canvas.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
     };
   }, []);
 
@@ -61,6 +119,19 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
     if (event.pointerType === 'mouse') {
       if (document.pointerLockElement === event.currentTarget) gameRef.current.look(event.movementX);
       return;
+    }
+    const current = gesture.current;
+    if (current) {
+      current.moved = Math.max(current.moved, Math.hypot(event.clientX - current.x, event.clientY - current.y));
+      const dx = event.clientX - current.x;
+      const dy = event.clientY - current.y;
+      if (!current.switched && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        current.switched = true;
+        gameRef.current.switchWeapon(dx > 0 ? -1 : 1);
+        setHud(gameRef.current.hud());
+        return;
+      }
+      if (current.switched) return;
     }
     const previous = lastPointer.current;
     lastPointer.current = { x: event.clientX, y: event.clientY };
@@ -70,9 +141,18 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
 
   const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     lastPointer.current = { x: event.clientX, y: event.clientY };
+    gesture.current = {
+      x: event.clientX,
+      y: event.clientY,
+      moved: 0,
+      switched: false,
+      touch: event.pointerType !== 'mouse',
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
     if (gameRef.current.dead) {
       gameRef.current.reset();
       setHud(gameRef.current.hud());
+      if (gesture.current) gesture.current.switched = true;
       return;
     }
     if (event.pointerType === 'mouse' && document.pointerLockElement !== event.currentTarget) {
@@ -82,7 +162,15 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
       }
       return;
     }
-    if (event.button === 0) gameRef.current.fire();
+    if (event.pointerType === 'mouse' && event.button === 0) gameRef.current.fire();
+  };
+
+  const onPointerUp = () => {
+    const current = gesture.current;
+    gesture.current = null;
+    lastPointer.current = null;
+    if (!current || current.switched || current.moved > 16) return;
+    if (current.touch && !gameRef.current.dead) gameRef.current.fire();
   };
 
   const hold = (key: string, down: boolean) => {
@@ -91,34 +179,36 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
   };
 
   return (
-    <div className={`arena${hud.hurt ? ' is-hurt' : ''}${dossierOpen ? '' : ' is-wide'}`}>
+    <div className={`arena${embedded ? ' is-embedded' : ''}${hud.hurt ? ' is-hurt' : ''}`}>
       <canvas
         ref={canvasRef}
         className="arena-view"
         width={320}
         height={200}
-        aria-label="Corridor shooter. Move the mouse to look, click to fire."
+        aria-label="Corridor shooter. Swipe to change weapon, tap to fire."
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
-        onPointerUp={() => {
-          lastPointer.current = null;
-        }}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
         onPointerLeave={() => {
+          if (gesture.current?.touch) return;
           lastPointer.current = null;
         }}
       />
 
       <header className="arena-hud">
-        <p className="arena-kicker">Corridor</p>
-        <h1>{profile.name}</h1>
-        <p>{resumeData.title}</p>
+        <div className="arena-id">
+          <p className="arena-kicker">Corridor</p>
+          <h1>{profile.name}</h1>
+          <p>{resumeData.title}</p>
+        </div>
         <dl>
           <div>
             <dt>Health</dt>
             <dd>{hud.health}</dd>
           </div>
           <div>
-            <dt>Shells</dt>
+            <dt>{hud.weapon}</dt>
             <dd>{hud.ammo}</dd>
           </div>
           <div>
@@ -126,10 +216,20 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
             <dd>{hud.kills}</dd>
           </div>
         </dl>
-        <p className="arena-help">Click the corridor to capture the mouse. Move to look, click to fire, Esc to release. WASD walks.</p>
-        <button type="button" onClick={() => setDossierOpen((open) => !open)}>
-          {dossierOpen ? 'Hide dossier' : 'Show dossier'}
-        </button>
+        {onExit && (
+          <button type="button" onClick={onExit}>
+            Desktop
+          </button>
+        )}
+        <div className="arena-meta">
+          <p className="arena-help">
+            Click to capture the mouse. Swipe sideways or scroll to change weapon. Click or tap to fire. WASD walks.
+            {embedded ? ' Esc returns to the desktop.' : ' Esc releases the mouse.'}
+          </p>
+          <p className="arena-credit">
+            Weapons, monsters, sounds and walls from <a href={licenseUrl}>Freedoom</a>, BSD license.
+          </p>
+        </div>
       </header>
 
       {hud.dead && (
@@ -161,39 +261,6 @@ export default function DoomApp({ profile }: { profile: ResumeProfile }) {
           D
         </button>
       </div>
-
-      {dossierOpen && (
-        <aside className="dossier">
-          <p className="dossier-kicker">Dossier</p>
-          <h2>{profile.name}</h2>
-          <p className="dossier-title">{resumeData.title}</p>
-          <p>{resumeData.summary[0]}</p>
-          <nav>
-            <a href={`${import.meta.env.BASE_URL}`}>Classic CV</a>
-            <a href={`${import.meta.env.BASE_URL}windows/`}>Windows CV</a>
-            <a href={`${import.meta.env.BASE_URL}man/`}>Man-page CV</a>
-            <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
-            <a href={profile.contact.github} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-          </nav>
-          <h3>Experience</h3>
-          {resumeData.experience.slice(0, 4).map((entry) => (
-            <article key={entry.company}>
-              <strong>{entry.company}</strong>
-              <span>{entry.roles[0]?.title}</span>
-              <p>{entry.roles[0]?.highlights[0]}</p>
-            </article>
-          ))}
-          <h3>Skills</h3>
-          <p>{resumeData.skills.flatMap((group) => group.skills).join(' · ')}</p>
-          <h3>Education</h3>
-          <p>
-            {resumeData.education.degree}, {resumeData.education.institution}, {resumeData.education.period}
-          </p>
-          <p>{resumeData.languages.map((lang) => `${lang.name} — ${lang.level}`).join(' · ')}</p>
-        </aside>
-      )}
     </div>
   );
 }

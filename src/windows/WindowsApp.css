@@ -592,11 +592,14 @@ a {
   position: absolute;
   left: 0;
   bottom: 30px;
+  display: flex;
+  flex-direction: column;
   width: 380px;
+  max-height: calc(100dvh - 38px);
+  overflow: hidden;
   background: #fff;
   border: 2px solid #0831d9;
   border-radius: 8px 8px 0 0;
-  overflow: hidden;
   z-index: 31;
   box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.35);
 }
@@ -624,7 +627,8 @@ a {
 .start-body {
   display: grid;
   grid-template-columns: 1.3fr 0.9fr;
-  min-height: 220px;
+  min-height: 0;
+  overflow: auto;
 }
 
 .start-apps,
@@ -663,8 +667,13 @@ a {
 }
 
 .start-apps svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
+}
+
+.start-apps button {
+  padding-top: 3px;
+  padding-bottom: 3px;
 }
 
 .task-buttons {

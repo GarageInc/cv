@@ -32,7 +32,7 @@ export const deskProducts: DeskProduct[] = [
     id: 'trady',
     name: 'Trady',
     url: 'https://trady.xyz',
-    blurb: 'Trading services tracking 65,000 wallets. Indexers for trades, transfers and token launches: 30,000 meme tokens daily.',
+    blurb: 'Trading services that index 65,000 actively trading wallets and calculate their PnL. Indexers for trades, transfers and token launches: 30,000 meme tokens daily.',
     stack: ['Rust', 'NodeJS', 'Go', 'Solana', 'EVM'],
   },
   {

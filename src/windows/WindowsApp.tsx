@@ -15,6 +15,8 @@ import {
 import { startAmbientMusic, stopAmbientMusic } from './ambientMusic';
 import wallpaperUrl from './wallpaper.jpg';
 import WallpaperMotion from './WallpaperMotion';
+import DoomApp from '../doom/DoomApp';
+import '../doom/DoomApp.css';
 
 type WindowId = 'about' | 'experience' | 'github' | 'matcher' | 'contact' | 'skills' | 'computer' | 'notepad' | 'minesweeper' | 'display';
 
@@ -32,7 +34,7 @@ interface DeskWindow {
 }
 
 const WINDOW_META: Record<WindowId, { title: string; label: string; w: number; h: number }> = {
-  about: { title: 'About Me', label: 'About Me', w: 420, h: 340 },
+  about: { title: 'About Me', label: 'About Me', w: 420, h: 390 },
   experience: { title: 'Experience', label: 'Experience', w: 560, h: 460 },
   github: { title: 'GitHub — GarageInc', label: 'GitHub', w: 520, h: 440 },
   matcher: { title: 'Vacancy Matcher', label: 'Vacancy Matcher', w: 500, h: 480 },
@@ -99,7 +101,7 @@ function initialWindows(): DeskWindow[] {
     open: false,
   }));
   const windows: DeskWindow[] = [
-    { id: 'about', title: WINDOW_META.about.title, x: left, y: 18, w: aboutW, h: 330, z: 3, minimized: false, maximized: false, open: true },
+    { id: 'about', title: WINDOW_META.about.title, x: left, y: 18, w: aboutW, h: 380, z: 3, minimized: false, maximized: false, open: true },
     { id: 'experience', title: WINDOW_META.experience.title, x: experienceX, y: 12, w: experienceW, h: 440, z: 4, minimized: false, maximized: false, open: true },
     { id: 'matcher', title: WINDOW_META.matcher.title, x: matcherX, y: 28, w: matcherW, h: 450, z: 5, minimized: false, maximized: false, open: true },
     { id: 'github', title: WINDOW_META.github.title, x: left + 24, y: 360, w: 520, h: 340, z: 2, minimized: true, maximized: false, open: true },
@@ -189,6 +191,17 @@ function DesktopIcon({ id }: { id: WindowId }) {
   return icons[id];
 }
 
+function DoomIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="6" y="8" width="36" height="32" rx="2" fill="#2a1a12" stroke="#8a6232" />
+      <path d="M10 34 24 14 38 34Z" fill="#4a3020" />
+      <circle cx="20" cy="26" r="2.2" fill="#e0a24a" />
+      <circle cx="28" cy="26" r="2.2" fill="#e0a24a" />
+    </svg>
+  );
+}
+
 function CaptionIcon({ kind }: { kind: 'min' | 'max' | 'restore' | 'close' }) {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -231,6 +244,11 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
   const [switcher, setSwitcher] = useState<WindowId[] | null>(null);
   const [switchIndex, setSwitchIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [doomOn, setDoomOn] = useState(false);
+  const doomRef = useRef(false);
+  const startOpenRef = useRef(false);
+  doomRef.current = doomOn;
+  startOpenRef.current = startOpen;
   const drag = useRef<{ id: WindowId; dx: number; dy: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const extraStageRef = useRef<HTMLDivElement>(null);
@@ -326,7 +344,25 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
     return raised.map((item) => ({ ...item, z: rank.get(item.id) ?? item.z }));
   };
 
+  const exitDoom = useCallback(() => {
+    if (document.pointerLockElement) document.exitPointerLock();
+    setDoomOn(false);
+    setSaverOn(false);
+    setStartOpen(false);
+  }, []);
+
+  const launchDoom = useCallback(() => {
+    setSaverOn(false);
+    setDoomOn(true);
+    setStartOpen(false);
+    setMenu(null);
+    setRunOpen(false);
+    setPowerOpen(false);
+  }, []);
+
   const focusWindow = useCallback((id: WindowId) => {
+    if (document.pointerLockElement) document.exitPointerLock();
+    setDoomOn(false);
     setWindows((list) => raiseWindow(list, id));
     setStartOpen(false);
     setMenu(null);
@@ -358,6 +394,10 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
   };
 
   const showDesktop = () => {
+    if (doomOn) {
+      exitDoom();
+      return;
+    }
     if (desktopHidden) {
       const restore = new Set(desktopHidden);
       setWindows((list) => list.map((item) => (restore.has(item.id) ? { ...item, minimized: false } : item)));
@@ -424,6 +464,10 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       window.location.href = import.meta.env.BASE_URL;
       return true;
     }
+    if (command === 'doom') {
+      launchDoom();
+      return true;
+    }
     const id = aliases[command];
     if (!id) return false;
     openWindow(id);
@@ -436,7 +480,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       setRunError('');
       return;
     }
-    setRunError(`Cannot find '${runValue}'. Try github, npm, matcher, notepad.`);
+    setRunError(`Cannot find '${runValue}'. Try github, npm, matcher, notepad, doom.`);
   };
 
   useEffect(() => {
@@ -461,12 +505,14 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
         setStartOpen(false);
       }
       if (event.key === 'Escape') {
+        const menuWasOpen = startOpenRef.current;
         setStartOpen(false);
         setMenu(null);
         setRunOpen(false);
         setPowerOpen(false);
         setSwitcher(null);
         setBalloon(false);
+        if (!menuWasOpen && doomRef.current && !document.pointerLockElement) exitDoom();
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
@@ -482,7 +528,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [openWindow, switchIndex, switcher, windows]);
+  }, [exitDoom, openWindow, switchIndex, switcher, windows]);
 
   const runMatch = () => {
     setMatch(analyzeVacancy(vacancy));
@@ -566,7 +612,9 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
             <div className="panel">
               <h2>{profile.name}</h2>
               <p className="panel-role">{resumeData.title}</p>
-              <p className="panel-lead">{resumeData.summary[0]}</p>
+              {resumeData.about.map((para) => (
+                <p key={para} className="panel-lead">{para}</p>
+              ))}
               <p>
                 {profile.location} · {resumeData.experience.length} companies · {resumeData.languages.map((lang) => lang.name).join(' / ')}
               </p>
@@ -853,7 +901,9 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       <div className="mobile-stack no-print">
         <section id="mobile-about">
           <h2>About Me</h2>
-          <p>{resumeData.summary[0]}</p>
+          {resumeData.about.map((para) => (
+            <p key={para}>{para}</p>
+          ))}
         </section>
         <section id="mobile-experience">
           <h2>Experience</h2>
@@ -1020,11 +1070,17 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
                   <DesktopIcon id="minesweeper" />
                   Minesweeper
                 </button>
+                <button type="button" onClick={launchDoom}>
+                  <DoomIcon />
+                  Doom
+                </button>
               </div>
               <div className="start-places">
                 <a href={`${import.meta.env.BASE_URL}`}>Classic CV</a>
                 <a href={`${import.meta.env.BASE_URL}man/`}>Man-page CV</a>
-                <a href={`${import.meta.env.BASE_URL}doom/`}>Doom CV</a>
+                <button type="button" onClick={launchDoom}>
+                  Doom
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1064,6 +1120,11 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           </div>
         )}
         <div className="task-buttons">
+          {doomOn && (
+            <button type="button" className="is-active" onClick={exitDoom}>
+              Doom
+            </button>
+          )}
           {openWindows.map((item) => (
             <button
               key={item.id}
@@ -1198,7 +1259,9 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
         </div>
       )}
 
-      {saverOn && saver !== 'none' && <Screensaver kind={saver} onExit={() => setSaverOn(false)} />}
+      {doomOn && <DoomApp profile={profile} embedded onExit={exitDoom} />}
+
+      {saverOn && saver !== 'none' && !doomOn && <Screensaver kind={saver} onExit={() => setSaverOn(false)} />}
 
       {poweredOff && (
         <div className="power-off no-print">

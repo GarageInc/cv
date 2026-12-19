@@ -1,16 +1,5 @@
-:root {
-  color: #f4ead7;
-  background: #140e0c;
-  font-family: 'Share Tech Mono', monospace;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
+html:has(.arena:not(.is-embedded)),
+body:has(.arena:not(.is-embedded)) {
   margin: 0;
   min-height: 100%;
   background: #140e0c;
@@ -21,6 +10,19 @@ body,
   min-height: 100dvh;
   overflow: hidden;
   background: #140e0c;
+  color: #f4ead7;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.arena.is-embedded {
+  position: fixed;
+  inset: 0 0 30px;
+  z-index: 25;
+  min-height: 0;
+}
+
+.arena.is-embedded .arena-hud button + button {
+  margin-left: 8px;
 }
 
 .arena-view {
@@ -35,123 +37,110 @@ body,
 
 .arena-hud {
   position: absolute;
-  left: 16px;
-  top: 16px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 2;
-  width: min(280px, calc(100vw - 32px));
-  padding: 12px 14px 14px;
-  background: rgba(16, 10, 8, 0.78);
-  border: 1px solid #8a6232;
-  box-shadow: 0 0 0 1px #2a1a10 inset;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) auto minmax(180px, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 4px 10px 5px;
+  background:
+    linear-gradient(180deg, rgba(70, 62, 54, 0.2), rgba(18, 14, 12, 0.2)),
+    repeating-linear-gradient(90deg, #4a433c 0 3px, #3a342e 3px 6px);
+  border-top: 2px solid #8a8074;
+  box-shadow: inset 0 1px 0 #c8bfb2;
 }
 
-.arena-kicker,
-.dossier-kicker {
-  margin: 0 0 4px;
-  letter-spacing: 0.18em;
+.arena-kicker {
+  margin: 0;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #e0a24a;
-  font-size: 12px;
+  font-size: 10px;
+  line-height: 1.1;
 }
 
-.arena-hud h1,
-.dossier h2 {
+.arena-hud h1 {
   margin: 0;
   font-family: Oswald, sans-serif;
   font-weight: 700;
   letter-spacing: 0.03em;
-  font-size: 28px;
-  line-height: 0.95;
+  font-size: 15px;
+  line-height: 1;
 }
 
-.arena-hud p,
-.dossier p {
-  margin: 8px 0 0;
-  line-height: 1.4;
-  font-size: 13px;
+.arena-hud p {
+  margin: 1px 0 0;
+  line-height: 1.2;
+  font-size: 10px;
 }
 
 .arena-hud dl {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(56px, auto));
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 0;
 }
 
 .arena-hud dt {
-  color: #c9b396;
-  font-size: 11px;
+  color: #d7c7a4;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .arena-hud dd {
-  margin: 2px 0 0;
+  margin: 0;
   font-family: Oswald, sans-serif;
-  font-size: 26px;
-  color: #f0c56a;
+  font-size: 18px;
+  line-height: 1;
+  color: #e01810;
+  text-shadow: 1px 1px 0 #3a0806;
 }
 
-.arena-help {
-  color: #d9c7ae;
+.arena-help,
+.arena-credit {
+  color: #e6d7c4;
+  margin: 0;
+}
+
+.arena-meta {
+  min-width: 0;
+}
+
+.arena-hud:has(> button) {
+  grid-template-columns: minmax(220px, 300px) auto minmax(160px, 1fr) auto;
+}
+
+.arena-hud > button {
+  grid-column: 4;
+  grid-row: 1;
+  margin-top: 0;
+  align-self: center;
+  justify-self: end;
+}
+
+.arena-hud:has(> button) .arena-meta {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.arena-credit a {
+  color: #f0c56a;
 }
 
 .arena-hud button,
 .arena-dead button,
 .arena-pad button {
-  margin-top: 10px;
+  margin-top: 2px;
   border: 1px solid #e0a24a;
   background: #2a1a12;
   color: #f4ead7;
   font: inherit;
-  padding: 6px 10px;
+  padding: 2px 8px;
   cursor: pointer;
-}
-
-.dossier {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  bottom: 16px;
-  z-index: 2;
-  width: min(380px, calc(100vw - 32px));
-  overflow: auto;
-  padding: 16px 16px 24px;
-  background: rgba(18, 12, 10, 0.88);
-  border: 1px solid #8a6232;
-  color: #f4ead7;
-}
-
-.dossier-title {
-  color: #e0a24a;
-}
-
-.dossier nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: 12px;
-}
-
-.dossier a {
-  color: #f0c56a;
-}
-
-.dossier h3 {
-  margin: 16px 0 6px;
-  font-family: Oswald, sans-serif;
-  font-size: 18px;
-  letter-spacing: 0.04em;
-}
-
-.dossier article {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(138, 98, 50, 0.45);
-}
-
-.dossier article span {
-  display: block;
-  color: #c9b396;
-  font-size: 12px;
 }
 
 .arena-dead {
@@ -176,28 +165,38 @@ body,
 
 @media (max-width: 860px) {
   .arena-hud {
-    width: calc(100vw - 24px);
-    left: 12px;
-    top: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    padding: 4px 8px 5px;
   }
 
-  .dossier {
-    top: auto;
-    left: 12px;
-    right: 12px;
-    bottom: 78px;
-    width: auto;
-    max-height: 42dvh;
+  .arena-hud:has(> button) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .arena-hud > button {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .arena-meta,
+  .arena-hud:has(> button) .arena-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .arena-pad {
     position: absolute;
     left: 12px;
-    bottom: 12px;
+    bottom: 92px;
     z-index: 3;
     display: grid;
     grid-template-columns: repeat(4, 44px);
     gap: 6px;
+  }
+
+  .arena.is-embedded .arena-pad {
+    bottom: 112px;
   }
 
   .arena-pad button {

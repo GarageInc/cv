@@ -27,7 +27,12 @@ export const resumeData = {
   title: 'Staff Backend Engineer | Forward Deployed Engineer',
 
   summary: [
-    'I build trading systems in Go, Rust, Python and TypeScript (NodeJS, React, Angular). I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots). Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
+    'I build trading systems in Go, Rust, Python and TypeScript (NodeJS, React, Angular). I cut Shogun and Trady trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7. Three times I worked as tech lead and CTO. I have also built P2E games, MPC multisig wallets, trading bots, and admin and CRM systems. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots). Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
+  ],
+
+  about: [
+    'I have built trading systems, wallets and exchanges since 2013. A language model writes code faster than I can. In 12 years I have worked on the product side: finding the problem that matters, choosing what to build, and checking the result against how a person will use it.',
+    'I have led developers. That means getting people who think differently to ship one product.',
   ],
 
   experience: [
@@ -40,7 +45,9 @@ export const resumeData = {
           period: 'Aug 2026 — Nov 2026',
           location: '',
           highlights: [
-            'Built Solana and EVM trading services for a platform that tracked 65,000 wallets. Implemented take-profit and stop-loss orders and integrated Privy wallet authentication.',
+            'Cut trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms).',
+            'Indexed 65,000 actively trading wallets and calculated PnL for each of them.',
+            'Built Solana and EVM trading services for the platform. Implemented take-profit and stop-loss orders and integrated Privy wallet authentication.',
             'Developed trading services in Rust and NodeJS, with Go, using gRPC for service communication and WebSockets for real-time updates.',
             'Indexed trades, transfers and launches for 30,000 meme tokens daily. Fixed attribution for delegated Solana swaps so wallet analytics credited the token owner.',
             'Built a Telegram trading bot and tracker for token developers’ trades, transfers and posts on X. Traders could buy or sell directly from alerts.',
@@ -57,7 +64,7 @@ export const resumeData = {
           location: '',
           highlights: [
             'Led five developers and worked with QA and DevOps to deliver a validator dashboard, on-chain governance and airdrop tools.',
-            'Built Shogun, a Solana and EVM trading bot serving 50,000+ users. Reduced swap latency with direct RPC calls, quote management and regional routing.',
+            'Built Shogun, a Solana and EVM trading bot serving 50,000+ users. Cut trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms) with direct RPC calls, quote management and regional routing.',
             'Built swap SDKs and transaction indexers across 8+ chains. Integrated Jupiter, Raydium, 1inch, ParaSwap and deBridge, and added Jito protection for Solana trades.',
             'Built asynchronous Rust services with idempotent writes and backpressure. Exposed trading data through REST and WebSocket APIs.',
             'Developed Go services for Haqq Network, using gRPC for service communication and WebSockets to deliver real-time blockchain data.',
