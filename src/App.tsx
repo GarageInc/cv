@@ -80,6 +80,11 @@ function App({ profile }: { profile?: ResumeProfile }) {
             <a className="doc-anonymous-link" href={`${import.meta.env.BASE_URL}man/`}>
               Man-page CV
             </a>
+            {profile && (
+              <a className="doc-anonymous-link" href={`${import.meta.env.BASE_URL}windows/cv/`}>
+                Windows CV
+              </a>
+            )}
           </div>
         </div>
 

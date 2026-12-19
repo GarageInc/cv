@@ -30,6 +30,9 @@ function ManApp({ profile }: { profile?: ResumeProfile }) {
         <a className="toolbar-link" href={`${import.meta.env.BASE_URL}`}>
           ← Classic CV
         </a>
+        <a className="toolbar-link" href={`${import.meta.env.BASE_URL}windows/cv/`}>
+          Windows CV
+        </a>
         <button
           type="button"
           onClick={exportPDF}

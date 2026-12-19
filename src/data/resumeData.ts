@@ -27,7 +27,7 @@ export const resumeData = {
   title: 'Staff Backend Engineer | Forward Deployed Engineer',
 
   summary: [
-    'I build trading systems in Go, Rust, Python and TypeScript (NodeJS, React, Angular). I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots. Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
+    'I build trading systems in Go, Rust, Python and TypeScript (NodeJS, React, Angular). I cut Shogun trade execution from 1.5 seconds to 0.1–0.2 seconds (100–200 ms). In 13+ years of software engineering, I’ve integrated payments for exchange operators and led a distributed team of 5–7 at Haqq Network. Developed private swaps platform (app.silentswap.com) and riskoff.ai (service for sentiment trading on HyperLiquid with agent wallets/bots). Developed trading terminals and exchanges: one of them https://trade.thepitapp.xyz/',
   ],
 
   experience: [
@@ -41,7 +41,7 @@ export const resumeData = {
           location: '',
           highlights: [
             'Built Solana and EVM trading services for a platform that tracked 65,000 wallets. Implemented take-profit and stop-loss orders and integrated Privy wallet authentication.',
-            'Developed Go services for trading workflows, using gRPC for service communication and WebSockets for real-time updates.',
+            'Developed trading services in Rust and NodeJS, with Go, using gRPC for service communication and WebSockets for real-time updates.',
             'Indexed trades, transfers and launches for 30,000 meme tokens daily. Fixed attribution for delegated Solana swaps so wallet analytics credited the token owner.',
             'Built a Telegram trading bot and tracker for token developers’ trades, transfers and posts on X. Traders could buy or sell directly from alerts.',
           ],

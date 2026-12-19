@@ -11,6 +11,7 @@ export default defineConfig({
         main: 'index.html',
         anonymous: 'anonymous/index.html',
         man: 'man/index.html',
+        windowsCv: 'windows/cv/index.html',
       },
     },
   },
