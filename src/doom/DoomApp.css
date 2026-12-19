@@ -1,0 +1,207 @@
+:root {
+  color: #f4ead7;
+  background: #140e0c;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: #140e0c;
+}
+
+.arena {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #140e0c;
+}
+
+.arena-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.arena-hud {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 2;
+  width: min(280px, calc(100vw - 32px));
+  padding: 12px 14px 14px;
+  background: rgba(16, 10, 8, 0.78);
+  border: 1px solid #8a6232;
+  box-shadow: 0 0 0 1px #2a1a10 inset;
+}
+
+.arena-kicker,
+.dossier-kicker {
+  margin: 0 0 4px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e0a24a;
+  font-size: 12px;
+}
+
+.arena-hud h1,
+.dossier h2 {
+  margin: 0;
+  font-family: Oswald, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  font-size: 28px;
+  line-height: 0.95;
+}
+
+.arena-hud p,
+.dossier p {
+  margin: 8px 0 0;
+  line-height: 1.4;
+  font-size: 13px;
+}
+
+.arena-hud dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.arena-hud dt {
+  color: #c9b396;
+  font-size: 11px;
+}
+
+.arena-hud dd {
+  margin: 2px 0 0;
+  font-family: Oswald, sans-serif;
+  font-size: 26px;
+  color: #f0c56a;
+}
+
+.arena-help {
+  color: #d9c7ae;
+}
+
+.arena-hud button,
+.arena-dead button,
+.arena-pad button {
+  margin-top: 10px;
+  border: 1px solid #e0a24a;
+  background: #2a1a12;
+  color: #f4ead7;
+  font: inherit;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.dossier {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  width: min(380px, calc(100vw - 32px));
+  overflow: auto;
+  padding: 16px 16px 24px;
+  background: rgba(18, 12, 10, 0.88);
+  border: 1px solid #8a6232;
+  color: #f4ead7;
+}
+
+.dossier-title {
+  color: #e0a24a;
+}
+
+.dossier nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.dossier a {
+  color: #f0c56a;
+}
+
+.dossier h3 {
+  margin: 16px 0 6px;
+  font-family: Oswald, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.dossier article {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(138, 98, 50, 0.45);
+}
+
+.dossier article span {
+  display: block;
+  color: #c9b396;
+  font-size: 12px;
+}
+
+.arena-dead {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  padding: 16px 18px;
+  background: rgba(16, 10, 8, 0.92);
+  border: 1px solid #c4513a;
+  text-align: center;
+}
+
+.arena-pad {
+  display: none;
+}
+
+.arena.is-hurt .arena-view {
+  filter: saturate(1.3);
+}
+
+@media (max-width: 860px) {
+  .arena-hud {
+    width: calc(100vw - 24px);
+    left: 12px;
+    top: 12px;
+  }
+
+  .dossier {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+    width: auto;
+    max-height: 42dvh;
+  }
+
+  .arena-pad {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    gap: 6px;
+  }
+
+  .arena-pad button {
+    margin: 0;
+    height: 44px;
+  }
+}

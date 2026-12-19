@@ -30,8 +30,11 @@ function ManApp({ profile }: { profile?: ResumeProfile }) {
         <a className="toolbar-link" href={`${import.meta.env.BASE_URL}`}>
           ← Classic CV
         </a>
-        <a className="toolbar-link" href={`${import.meta.env.BASE_URL}windows/cv/`}>
+        <a className="toolbar-link" href={`${import.meta.env.BASE_URL}windows/`}>
           Windows CV
+        </a>
+        <a className="toolbar-link" href={`${import.meta.env.BASE_URL}doom/`}>
+          Doom CV
         </a>
         <button
           type="button"

@@ -1024,6 +1024,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
               <div className="start-places">
                 <a href={`${import.meta.env.BASE_URL}`}>Classic CV</a>
                 <a href={`${import.meta.env.BASE_URL}man/`}>Man-page CV</a>
+                <a href={`${import.meta.env.BASE_URL}doom/`}>Doom CV</a>
                 <button
                   type="button"
                   onClick={() => {

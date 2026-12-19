@@ -81,8 +81,13 @@ function App({ profile }: { profile?: ResumeProfile }) {
               Man-page CV
             </a>
             {profile && (
-              <a className="doc-anonymous-link" href={`${import.meta.env.BASE_URL}windows/cv/`}>
+              <a className="doc-anonymous-link" href={`${import.meta.env.BASE_URL}windows/`}>
                 Windows CV
+              </a>
+            )}
+            {profile && (
+              <a className="doc-anonymous-link" href={`${import.meta.env.BASE_URL}doom/`}>
+                Doom CV
               </a>
             )}
           </div>
