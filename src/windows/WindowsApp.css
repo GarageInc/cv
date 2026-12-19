@@ -215,6 +215,8 @@ a {
   left: 10px;
   top: 12px;
   width: 86px;
+  max-height: calc(100dvh - 46px);
+  overflow: auto;
   z-index: 2;
 }
 

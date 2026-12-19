@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { resumeData } from '../data/resumeData';
 import type { ResumeProfile } from '../data/profileData';
 import { analyzeVacancy, tailorResume, type MatchResult } from './bm25';
@@ -15,8 +15,9 @@ import {
 import { startAmbientMusic, stopAmbientMusic } from './ambientMusic';
 import wallpaperUrl from './wallpaper.jpg';
 import WallpaperMotion from './WallpaperMotion';
-import DoomApp from '../doom/DoomApp';
 import '../doom/DoomApp.css';
+
+const DoomApp = lazy(() => import('../doom/DoomApp'));
 
 type WindowId = 'about' | 'experience' | 'github' | 'matcher' | 'contact' | 'skills' | 'computer' | 'notepad' | 'minesweeper' | 'display';
 
@@ -47,7 +48,13 @@ const WINDOW_META: Record<WindowId, { title: string; label: string; w: number; h
 };
 
 const DESKTOP_ORDER: WindowId[] = ['about', 'experience', 'github', 'skills', 'matcher', 'contact', 'computer'];
+const DESK_SHORTCUTS = [...DESKTOP_ORDER, 'minesweeper', 'doom'] as const;
+type DeskShortcut = (typeof DESK_SHORTCUTS)[number];
 const EXTRA_IDS = new Set<WindowId>(['computer', 'notepad', 'minesweeper', 'display']);
+
+function shortcutLabel(id: DeskShortcut) {
+  return id === 'doom' ? 'Doom' : WINDOW_META[id].label;
+}
 
 function readStored(key: string): string | null {
   try {
@@ -221,7 +228,7 @@ function CaptionIcon({ kind }: { kind: 'min' | 'max' | 'restore' | 'close' }) {
 function WindowsApp({ profile }: { profile: ResumeProfile }) {
   const [windows, setWindows] = useState<DeskWindow[]>(initialWindows);
   const [startOpen, setStartOpen] = useState(false);
-  const [selectedIcon, setSelectedIcon] = useState<WindowId | null>(null);
+  const [selectedIcon, setSelectedIcon] = useState<DeskShortcut | null>(null);
   const [clock, setClock] = useState(() => new Date());
   const [vacancy, setVacancy] = useState('');
   const [match, setMatch] = useState<MatchResult | null>(null);
@@ -232,7 +239,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
   const [saverOn, setSaverOn] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [note, setNote] = useState(() => notepadText(profile));
-  const [iconOrder, setIconOrder] = useState<WindowId[]>(DESKTOP_ORDER);
+  const [iconOrder, setIconOrder] = useState<DeskShortcut[]>([...DESK_SHORTCUTS]);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [runOpen, setRunOpen] = useState(false);
   const [runValue, setRunValue] = useState('');
@@ -837,14 +844,15 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
             key={id}
             type="button"
             className={`desk-icon${selectedIcon === id ? ' is-selected' : ''}`}
-            onMouseDown={(event) => event.stopPropagation()}
-            onClick={() => openWindow(id)}
-            onDoubleClick={() => openWindow(id)}
+            onMouseDown={(event) => {
+              event.stopPropagation();
+              setSelectedIcon(id);
+            }}
+            onClick={() => (id === 'doom' ? launchDoom() : openWindow(id))}
+            onDoubleClick={() => (id === 'doom' ? launchDoom() : openWindow(id))}
           >
-            <span className="desk-icon-glyph">
-              <DesktopIcon id={id} />
-            </span>
-            <span>{WINDOW_META[id].label}</span>
+            <span className="desk-icon-glyph">{id === 'doom' ? <DoomIcon /> : <DesktopIcon id={id} />}</span>
+            <span>{shortcutLabel(id)}</span>
           </button>
         ))}
       </nav>
@@ -861,7 +869,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           <button
             type="button"
             onClick={() => {
-              setIconOrder((order) => [...order].sort((a, b) => WINDOW_META[a].label.localeCompare(WINDOW_META[b].label)));
+              setIconOrder((order) => [...order].sort((a, b) => shortcutLabel(a).localeCompare(shortcutLabel(b))));
               setMenu(null);
             }}
           >
@@ -870,7 +878,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           <button
             type="button"
             onClick={() => {
-              setIconOrder(DESKTOP_ORDER);
+              setIconOrder([...DESK_SHORTCUTS]);
               setMenu(null);
             }}
           >
@@ -1259,7 +1267,11 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
         </div>
       )}
 
-      {doomOn && <DoomApp profile={profile} embedded onExit={exitDoom} />}
+      {doomOn ? (
+        <Suspense fallback={<div className="arena is-embedded" aria-busy="true" />}>
+          <DoomApp profile={profile} embedded onExit={exitDoom} />
+        </Suspense>
+      ) : null}
 
       {saverOn && saver !== 'none' && !doomOn && <Screensaver kind={saver} onExit={() => setSaverOn(false)} />}
 
