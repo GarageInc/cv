@@ -56,6 +56,56 @@ function shortcutLabel(id: DeskShortcut) {
   return id === 'doom' ? 'Doom' : WINDOW_META[id].label;
 }
 
+type IconPoint = { x: number; y: number };
+
+const ICON_W = 76;
+const ICON_H = 76;
+const ICON_ORIGIN = { x: 10, y: 12 };
+
+function defaultIconPositions(order: readonly DeskShortcut[] = DESK_SHORTCUTS): Record<DeskShortcut, IconPoint> {
+  const height = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const rows = Math.max(1, Math.floor((height - 46 - ICON_ORIGIN.y) / ICON_H));
+  return Object.fromEntries(
+    order.map((id, index) => {
+      const col = Math.floor(index / rows);
+      const row = index % rows;
+      return [id, { x: ICON_ORIGIN.x + col * (ICON_W + 10), y: ICON_ORIGIN.y + row * ICON_H }];
+    }),
+  ) as Record<DeskShortcut, IconPoint>;
+}
+
+function clampIcon(point: IconPoint, width: number, height: number): IconPoint {
+  return {
+    x: Math.min(Math.max(0, point.x), Math.max(0, width - ICON_W)),
+    y: Math.min(Math.max(0, point.y), Math.max(0, height - 30 - ICON_H)),
+  };
+}
+
+function snapIcon(point: IconPoint, width: number, height: number): IconPoint {
+  const x = ICON_ORIGIN.x + Math.round((point.x - ICON_ORIGIN.x) / (ICON_W + 10)) * (ICON_W + 10);
+  const y = ICON_ORIGIN.y + Math.round((point.y - ICON_ORIGIN.y) / ICON_H) * ICON_H;
+  return clampIcon({ x, y }, width, height);
+}
+
+function storedIconPositions(): Record<DeskShortcut, IconPoint> {
+  const fallback = defaultIconPositions();
+  try {
+    const raw = localStorage.getItem('windows-cv-icons');
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<Record<DeskShortcut, IconPoint>>;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const next = { ...fallback };
+    for (const id of DESK_SHORTCUTS) {
+      const point = parsed[id];
+      if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) next[id] = clampIcon(point, width, height);
+    }
+    return next;
+  } catch {
+    return fallback;
+  }
+}
+
 function readStored(key: string): string | null {
   try {
     return localStorage.getItem(key);
@@ -240,6 +290,8 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
   const [musicOn, setMusicOn] = useState(false);
   const [note, setNote] = useState(() => notepadText(profile));
   const [iconOrder, setIconOrder] = useState<DeskShortcut[]>([...DESK_SHORTCUTS]);
+  const [iconPos, setIconPos] = useState<Record<DeskShortcut, IconPoint>>(storedIconPositions);
+  const [draggingIcon, setDraggingIcon] = useState<DeskShortcut | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [runOpen, setRunOpen] = useState(false);
   const [runValue, setRunValue] = useState('');
@@ -257,6 +309,8 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
   doomRef.current = doomOn;
   startOpenRef.current = startOpen;
   const drag = useRef<{ id: WindowId; dx: number; dy: number } | null>(null);
+  const iconDrag = useRef<{ id: DeskShortcut; dx: number; dy: number; moved: boolean } | null>(null);
+  const skipIconClick = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const extraStageRef = useRef<HTMLDivElement>(null);
   const idleTimer = useRef(0);
@@ -294,6 +348,26 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       /* private mode can block storage */
     }
   }, [saver]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('windows-cv-icons', JSON.stringify(iconPos));
+    } catch {
+      /* private mode can block storage */
+    }
+  }, [iconPos]);
+
+  useEffect(() => {
+    const onResize = () => {
+      setIconPos((current) => {
+        const next = { ...current };
+        for (const id of DESK_SHORTCUTS) next[id] = clampIcon(current[id], window.innerWidth, window.innerHeight);
+        return next;
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const hide = window.setTimeout(() => setBalloon(false), 8000);
@@ -447,6 +521,56 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
 
   const onTitlePointerUp = () => {
     drag.current = null;
+  };
+
+  const openShortcut = (id: DeskShortcut) => {
+    if (skipIconClick.current) {
+      skipIconClick.current = false;
+      return;
+    }
+    if (id === 'doom') launchDoom();
+    else openWindow(id);
+  };
+
+  const onIconPointerDown = (id: DeskShortcut, event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    setSelectedIcon(id);
+    setMenu(null);
+    const point = iconPos[id];
+    iconDrag.current = { id, dx: event.clientX - point.x, dy: event.clientY - point.y, moved: false };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* some environments reject capture for this pointer */
+    }
+  };
+
+  const onIconPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const current = iconDrag.current;
+    if (!current) return;
+    const next = clampIcon(
+      { x: event.clientX - current.dx, y: event.clientY - current.dy },
+      window.innerWidth,
+      window.innerHeight,
+    );
+    if (!current.moved && Math.hypot(next.x - iconPos[current.id].x, next.y - iconPos[current.id].y) < 4) return;
+    current.moved = true;
+    setDraggingIcon(current.id);
+    setIconPos((positions) => ({ ...positions, [current.id]: next }));
+  };
+
+  const onIconPointerUp = () => {
+    const current = iconDrag.current;
+    iconDrag.current = null;
+    setDraggingIcon(null);
+    if (!current?.moved) return;
+    skipIconClick.current = true;
+    setIconOrder((order) => [...order.filter((id) => id !== current.id), current.id]);
+    setIconPos((positions) => ({
+      ...positions,
+      [current.id]: snapIcon(positions[current.id], window.innerWidth, window.innerHeight),
+    }));
   };
 
   const runCommand = (raw: string) => {
@@ -815,7 +939,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           {item.id === 'matcher'
             ? 'BM25 ranks resume facts against the vacancy and compresses the tailored PDF.'
             : item.id === 'minesweeper'
-              ? 'Left click opens a cell. Right click places a flag.'
+              ? 'Open a cell, or place a flag.'
               : 'The classic CV is on the main page'}
         </footer>
       </section>
@@ -843,13 +967,14 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           <button
             key={id}
             type="button"
-            className={`desk-icon${selectedIcon === id ? ' is-selected' : ''}`}
-            onMouseDown={(event) => {
-              event.stopPropagation();
-              setSelectedIcon(id);
-            }}
-            onClick={() => (id === 'doom' ? launchDoom() : openWindow(id))}
-            onDoubleClick={() => (id === 'doom' ? launchDoom() : openWindow(id))}
+            className={`desk-icon${selectedIcon === id ? ' is-selected' : ''}${draggingIcon === id ? ' is-dragging' : ''}`}
+            style={{ left: iconPos[id].x, top: iconPos[id].y }}
+            onPointerDown={(event) => onIconPointerDown(id, event)}
+            onPointerMove={onIconPointerMove}
+            onPointerUp={onIconPointerUp}
+            onPointerCancel={onIconPointerUp}
+            onClick={() => openShortcut(id)}
+            onDoubleClick={() => openShortcut(id)}
           >
             <span className="desk-icon-glyph">{id === 'doom' ? <DoomIcon /> : <DesktopIcon id={id} />}</span>
             <span>{shortcutLabel(id)}</span>
@@ -869,7 +994,11 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           <button
             type="button"
             onClick={() => {
-              setIconOrder((order) => [...order].sort((a, b) => shortcutLabel(a).localeCompare(shortcutLabel(b))));
+              setIconOrder((order) => {
+                const next = [...order].sort((a, b) => shortcutLabel(a).localeCompare(shortcutLabel(b)));
+                setIconPos(defaultIconPositions(next));
+                return next;
+              });
               setMenu(null);
             }}
           >
@@ -879,6 +1008,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
             type="button"
             onClick={() => {
               setIconOrder([...DESK_SHORTCUTS]);
+              setIconPos(defaultIconPositions());
               setMenu(null);
             }}
           >
@@ -907,6 +1037,20 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       )}
 
       <div className="mobile-stack no-print">
+        <nav className="mobile-games" aria-label="Games">
+          <button type="button" className="desk-icon" onClick={() => openWindow('minesweeper')}>
+            <span className="desk-icon-glyph">
+              <DesktopIcon id="minesweeper" />
+            </span>
+            <span>Minesweeper</span>
+          </button>
+          <button type="button" className="desk-icon" onClick={launchDoom}>
+            <span className="desk-icon-glyph">
+              <DoomIcon />
+            </span>
+            <span>Doom</span>
+          </button>
+        </nav>
         <section id="mobile-about">
           <h2>About Me</h2>
           {resumeData.about.map((para) => (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { resumeData } from '../data/resumeData';
 import type { ResumeProfile } from '../data/profileData';
 import { deskPackages, deskRepos } from './deskData';
@@ -176,6 +176,9 @@ export function Minesweeper() {
   const [flags, setFlags] = useState<Set<number>>(new Set());
   const [dead, setDead] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const [flagMode, setFlagMode] = useState(false);
+  const press = useRef<{ index: number; timer: number } | null>(null);
+  const flaggedByPress = useRef(false);
   const started = mines !== null && !dead;
 
   useEffect(() => {
@@ -190,6 +193,7 @@ export function Minesweeper() {
     setFlags(new Set());
     setDead(false);
     setSeconds(0);
+    setFlagMode(false);
   };
 
   const reveal = (index: number) => {
@@ -213,8 +217,7 @@ export function Minesweeper() {
     setOpen(next);
   };
 
-  const flag = (index: number, event: MouseEvent) => {
-    event.preventDefault();
+  const toggleFlag = (index: number) => {
     if (dead || open.has(index)) return;
     setFlags((current) => {
       const next = new Set(current);
@@ -222,6 +225,39 @@ export function Minesweeper() {
       else next.add(index);
       return next;
     });
+  };
+
+  const flag = (index: number, event: MouseEvent) => {
+    event.preventDefault();
+    toggleFlag(index);
+  };
+
+  const clearPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+  };
+
+  const onCellPointerDown = (index: number, event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse') return;
+    flaggedByPress.current = false;
+    clearPress();
+    press.current = {
+      index,
+      timer: window.setTimeout(() => {
+        flaggedByPress.current = true;
+        toggleFlag(index);
+        press.current = null;
+      }, 420),
+    };
+  };
+
+  const onCellClick = (index: number) => {
+    if (flaggedByPress.current) {
+      flaggedByPress.current = false;
+      return;
+    }
+    if (flagMode) toggleFlag(index);
+    else reveal(index);
   };
 
   const won = mines !== null && open.size === SIZE * SIZE - MINES && !dead;
@@ -234,6 +270,14 @@ export function Minesweeper() {
         <button type="button" onClick={reset} aria-label="New game">
           {face}
         </button>
+        <button
+          type="button"
+          className={flagMode ? 'is-flagging' : ''}
+          aria-pressed={flagMode}
+          onClick={() => setFlagMode((value) => !value)}
+        >
+          Flag
+        </button>
         <span>{String(seconds).padStart(3, '0')}</span>
       </div>
       <div className="mines-grid">
@@ -245,15 +289,18 @@ export function Minesweeper() {
               key={index}
               type="button"
               className={shown ? 'is-open' : ''}
-              onClick={() => reveal(index)}
+              onClick={() => onCellClick(index)}
               onContextMenu={(event) => flag(index, event)}
+              onPointerDown={(event) => onCellPointerDown(index, event)}
+              onPointerUp={clearPress}
+              onPointerCancel={clearPress}
             >
               {shown && mines?.has(index) ? '*' : shown && count ? count : flags.has(index) && !shown ? '⚑' : ''}
             </button>
           );
         })}
       </div>
-      <p>{won ? 'Cleared.' : 'Left click opens a cell. Right click places a flag.'}</p>
+      <p>{won ? 'Cleared.' : flagMode ? 'Flag mode. Tap a cell to mark a mine.' : 'Tap opens a cell. Flag mode or a long press marks a mine.'}</p>
     </div>
   );
 }

@@ -241,7 +241,7 @@ body:has(.arena:not(.is-embedded)) {
   }
 
   .arena.is-embedded .arena-pad {
-    bottom: 112px;
+    bottom: 148px;
   }
 
   .arena-signals {
