@@ -19,7 +19,7 @@ import '../doom/DoomApp.css';
 
 const DoomApp = lazy(() => import('../doom/DoomApp'));
 
-type WindowId = 'about' | 'experience' | 'github' | 'matcher' | 'contact' | 'skills' | 'computer' | 'notepad' | 'minesweeper' | 'display';
+type WindowId = 'about' | 'experience' | 'github' | 'matcher' | 'contact' | 'skills' | 'recommendations' | 'computer' | 'notepad' | 'minesweeper' | 'display';
 
 interface DeskWindow {
   id: WindowId;
@@ -41,13 +41,14 @@ const WINDOW_META: Record<WindowId, { title: string; label: string; w: number; h
   matcher: { title: 'Vacancy Matcher', label: 'Vacancy Matcher', w: 500, h: 480 },
   contact: { title: 'Contact', label: 'Contact', w: 380, h: 280 },
   skills: { title: 'Skills', label: 'Skills', w: 440, h: 320 },
+  recommendations: { title: 'Recommendations', label: 'Recommendations', w: 520, h: 440 },
   computer: { title: 'My Computer', label: 'My Computer', w: 520, h: 380 },
   notepad: { title: 'Resume.txt - Notepad', label: 'Notepad', w: 460, h: 400 },
   minesweeper: { title: 'Minesweeper', label: 'Minesweeper', w: 280, h: 360 },
   display: { title: 'Display Properties', label: 'Display', w: 420, h: 360 },
 };
 
-const DESKTOP_ORDER: WindowId[] = ['about', 'experience', 'github', 'skills', 'matcher', 'contact', 'computer'];
+const DESKTOP_ORDER: WindowId[] = ['about', 'experience', 'github', 'skills', 'matcher', 'recommendations', 'contact', 'computer'];
 const DESK_SHORTCUTS = [...DESKTOP_ORDER, 'minesweeper', 'doom'] as const;
 type DeskShortcut = (typeof DESK_SHORTCUTS)[number];
 const EXTRA_IDS = new Set<WindowId>(['computer', 'notepad', 'minesweeper', 'display']);
@@ -164,6 +165,7 @@ function initialWindows(): DeskWindow[] {
     { id: 'github', title: WINDOW_META.github.title, x: left + 24, y: 360, w: 520, h: 340, z: 2, minimized: true, maximized: false, open: true },
     { id: 'skills', title: WINDOW_META.skills.title, x: Math.min(560, Math.max(left, width - 440)), y: 430, w: 420, h: 280, z: 1, minimized: true, maximized: false, open: true },
     { id: 'contact', title: WINDOW_META.contact.title, x: Math.min(900, Math.max(left, width - 380)), y: 460, w: 360, h: 250, z: 1, minimized: true, maximized: false, open: true },
+    { id: 'recommendations', title: WINDOW_META.recommendations.title, x: left + 48, y: 300, w: 520, h: 420, z: 2, minimized: true, maximized: false, open: true },
     ...extras,
   ];
   return windows.map((item) => clampWindow(item, width, height));
@@ -208,6 +210,13 @@ function DesktopIcon({ id }: { id: WindowId }) {
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <rect x="7" y="12" width="34" height="24" rx="2" fill="#fff4d6" stroke="#8a6a12" />
         <path d="M8 14l16 12 16-12" stroke="#8a6a12" strokeWidth="2" fill="none" />
+      </svg>
+    ),
+    recommendations: (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="8" y="7" width="32" height="28" rx="2" fill="#fff8e8" stroke="#8a6a12" />
+        <path d="M16 16h16M16 22h12M16 28h14" stroke="#8a6a12" strokeWidth="2" strokeLinecap="round" />
+        <path d="M18 35l-4 6 8-4h12" fill="#f2c14e" stroke="#8a6a12" />
       </svg>
     ),
     computer: (
@@ -583,6 +592,8 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
       matcher: 'matcher',
       vacancy: 'matcher',
       contact: 'contact',
+      recommendations: 'recommendations',
+      recs: 'recommendations',
       computer: 'computer',
       explorer: 'computer',
       npm: 'computer',
@@ -865,6 +876,33 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
               <a href={profile.contact.github} target="_blank" rel="noopener noreferrer">
                 {profile.contact.github.replace('https://', '')}
               </a>
+            </div>
+          )}
+
+          {item.id === 'recommendations' && (
+            <div className="panel recommendations-panel">
+              <p className="repo-note">
+                LinkedIn recommendations from colleagues.{' '}
+                <a href={resumeData.recommendationsSource} target="_blank" rel="noopener noreferrer">
+                  Open on LinkedIn
+                </a>
+              </p>
+              {resumeData.recommendations.map((rec) => (
+                <article key={rec.name} className="rec-card">
+                  {rec.paragraphs.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                  <p className="rec-by">
+                    <a href={rec.linkedin} target="_blank" rel="noopener noreferrer">
+                      {rec.name}
+                    </a>
+                    <span>{rec.title}</span>
+                    <span>
+                      {rec.date}. {rec.relationship}.
+                    </span>
+                  </p>
+                </article>
+              ))}
             </div>
           )}
 
@@ -1178,6 +1216,31 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
             </div>
           )}
         </section>
+        <section id="mobile-recommendations" className="recommendations-panel">
+          <h2>Recommendations</h2>
+          <p className="repo-note">
+            LinkedIn recommendations from colleagues.{' '}
+            <a href={resumeData.recommendationsSource} target="_blank" rel="noopener noreferrer">
+              Open on LinkedIn
+            </a>
+          </p>
+          {resumeData.recommendations.map((rec) => (
+            <article key={rec.name} className="rec-card">
+              {rec.paragraphs.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+              <p className="rec-by">
+                <a href={rec.linkedin} target="_blank" rel="noopener noreferrer">
+                  {rec.name}
+                </a>
+                <span>{rec.title}</span>
+                <span>
+                  {rec.date}. {rec.relationship}.
+                </span>
+              </p>
+            </article>
+          ))}
+        </section>
         <section id="mobile-contact" className="contact-panel">
           <h2>Contact</h2>
           <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
@@ -1471,6 +1534,21 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           </p>
           <h2>Languages</h2>
           <p>{resumeData.languages.map((lang) => `${lang.name} — ${lang.level}`).join(' · ')}</p>
+          {printMode !== 'tailored' && (
+            <>
+              <h2>Recommendations</h2>
+              {resumeData.recommendations.map((rec) => (
+                <section key={rec.name}>
+                  <p>
+                    <b>{rec.name}</b> · {rec.relationship}
+                  </p>
+                  {rec.paragraphs.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </section>
+              ))}
+            </>
+          )}
         </article>
     </div>
   );

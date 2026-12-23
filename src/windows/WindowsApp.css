@@ -374,8 +374,33 @@ a {
 .split-main,
 .skills-panel,
 .contact-panel,
-.matcher-panel {
+.matcher-panel,
+.recommendations-panel {
   padding: 12px;
+}
+
+.rec-card {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid #c5c9d1;
+  background: #fff;
+}
+
+.rec-card p {
+  margin: 0 0 6px;
+}
+
+.rec-by {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 0 !important;
+  color: #333;
+  font-size: 11px;
+}
+
+.rec-by a {
+  font-weight: 700;
 }
 
 .panel h2,

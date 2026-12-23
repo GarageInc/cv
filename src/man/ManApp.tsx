@@ -165,6 +165,40 @@ function ManApp({ profile }: { profile?: ResumeProfile }) {
           </p>
         </section>
 
+        {profile && (
+          <section aria-labelledby="recommendations-heading">
+            <h1 id="recommendations-heading">RECOMMENDATIONS</h1>
+            <p className="subtext">
+              LinkedIn recommendations from colleagues.{' '}
+              <a href={resumeData.recommendationsSource} target="_blank" rel="noopener noreferrer">
+                {resumeData.recommendationsSource.replace(/^https?:\/\/(www\.)?/, '')}
+              </a>
+            </p>
+            {resumeData.recommendations.map((item) => (
+              <article key={item.name} className="history-entry">
+                <p className="subtext bottomcut">
+                  {'  '}*{' '}
+                  <a href={item.linkedin} target="_blank" rel="noopener noreferrer">
+                    {item.name}
+                  </a>
+                  {`, ${item.date}`}
+                </p>
+                <p className="doublesubtext">
+                  - {item.title}
+                  <br />
+                  {'  '}
+                  {item.relationship}
+                </p>
+                <div className="triplesubtext">
+                  {item.paragraphs.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+
         <section aria-labelledby="author-heading">
           <h1 id="author-heading">AUTHOR</h1>
           {profile ? (

@@ -22,6 +22,7 @@ function App({ profile }: { profile?: ResumeProfile }) {
           <a href="#skills">Skills</a>
           <a href="#experience">Experience</a>
           <a href="#education">Education</a>
+          {profile && <a href="#recommendations">Recommendations</a>}
           {profile && <a href="#contact">Contact</a>}
         </nav>
         <button
@@ -175,6 +176,36 @@ function App({ profile }: { profile?: ResumeProfile }) {
             </div>
           </div>
         </section>
+
+        {profile && (
+          <section className="doc-section" id="recommendations">
+            <h2 className="doc-section-title">Recommendations</h2>
+            <p className="rec-source">
+              LinkedIn recommendations from colleagues.{' '}
+              <a href={resumeData.recommendationsSource} target="_blank" rel="noopener noreferrer">
+                Open on LinkedIn
+              </a>
+            </p>
+            {resumeData.recommendations.map((item) => (
+              <figure key={item.name} className="rec-entry">
+                <blockquote>
+                  {item.paragraphs.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </blockquote>
+                <figcaption>
+                  <a href={item.linkedin} target="_blank" rel="noopener noreferrer">
+                    {item.name}
+                  </a>
+                  <span className="rec-title">{item.title}</span>
+                  <span className="rec-meta">
+                    {item.date}. {item.relationship}.
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </section>
+        )}
 
         {/* Contact */}
         {profile && <section className="doc-section" id="contact">
