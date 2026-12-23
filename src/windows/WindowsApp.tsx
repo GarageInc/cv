@@ -809,7 +809,8 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
                   </li>
                 ))}
               </ul>
-              <h2>Repositories</h2>
+              <h2>Code examples</h2>
+              <p className="repo-note">Often personal projects. Open these when a vacancy asks for a code sample.</p>
               <ul className="repo-list">
                 {deskRepos.map((repo) => (
                   <li key={repo.name}>
@@ -817,6 +818,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
                       {repo.name}
                     </a>
                     <span>{repo.language}</span>
+                    {repo.personal ? <span className="repo-tag">personal</span> : null}
                     <p>{repo.blurb}</p>
                   </li>
                 ))}
@@ -940,7 +942,9 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
             ? 'BM25 ranks resume facts against the vacancy and compresses the tailored PDF.'
             : item.id === 'minesweeper'
               ? 'Open a cell, or place a flag.'
-              : 'The classic CV is on the main page'}
+              : (
+                <a href={`${import.meta.env.BASE_URL}`}>The classic CV is on the main page</a>
+              )}
         </footer>
       </section>
     );
@@ -1091,7 +1095,8 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
               </li>
             ))}
           </ul>
-          <h3>Repositories</h3>
+          <h3>Code examples</h3>
+          <p className="repo-note">Often personal projects. Open these when a vacancy asks for a code sample.</p>
           <ul className="repo-list">
             {deskRepos.map((repo) => (
               <li key={repo.name}>
@@ -1099,6 +1104,7 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
                   {repo.name}
                 </a>
                 <span>{repo.language}</span>
+                {repo.personal ? <span className="repo-tag">personal</span> : null}
                 <p>{repo.blurb}</p>
               </li>
             ))}

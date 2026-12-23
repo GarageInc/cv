@@ -11,6 +11,7 @@ export interface DeskRepo {
   url: string;
   blurb: string;
   language: string;
+  personal?: boolean;
 }
 
 export interface DeskPackage {
@@ -57,6 +58,21 @@ export const deskRepos: DeskRepo[] = [
     url: 'https://github.com/GarageInc/stream-consumer',
     blurb: 'Resilient Redis Stream consumer: at-least-once delivery, idempotent sink, backpressure, Prometheus.',
     language: 'Rust / C++',
+    personal: true,
+  },
+  {
+    name: 'wallet-service',
+    url: 'https://github.com/GarageInc/wallet-service',
+    blurb: 'Go HD wallet: BIP44 derivation, address checks and offline EIP-1559 signing.',
+    language: 'Go',
+    personal: true,
+  },
+  {
+    name: 'gates',
+    url: 'https://github.com/GarageInc/gates',
+    blurb: 'Laravel service: indexes Sepolia deposits and serves a withdrawal API. Signing goes through wallet-service.',
+    language: 'PHP',
+    personal: true,
   },
   {
     name: 'silentswap-react-hooks',
@@ -65,40 +81,79 @@ export const deskRepos: DeskRepo[] = [
     language: 'TypeScript',
   },
   {
+    name: 'dynamic-signs',
+    url: 'https://github.com/GarageInc/dynamic-signs',
+    blurb: 'Web3 message signing demo with Dynamic.xyz, React and Express.',
+    language: 'TypeScript',
+    personal: true,
+  },
+  {
+    name: 'miniapp-back',
+    url: 'https://github.com/GarageInc/miniapp-back',
+    blurb: 'NestJS backend for a Telegram mini app: users, referrals, NFT artifacts, bot and web3.',
+    language: 'TypeScript',
+  },
+  {
+    name: 'miniapp-front',
+    url: 'https://github.com/GarageInc/miniapp-front',
+    blurb: 'React Telegram mini app: wallet, inventory, craft, mint and lootboxes.',
+    language: 'TypeScript',
+  },
+  {
+    name: 'ton-sbt-minter',
+    url: 'https://github.com/GarageInc/ton-sbt-minter',
+    blurb: 'TON soulbound token contracts, wrappers and tests.',
+    language: 'TypeScript',
+    personal: true,
+  },
+  {
     name: 'staking-farming-lp-tokens',
     url: 'https://github.com/GarageInc/staking-farming-lp-tokens',
     blurb: 'Staking and farming contracts for LP and ERC-20 tokens across EVM chains.',
     language: 'Solidity',
+    personal: true,
   },
   {
     name: 'governance-bonds',
     url: 'https://github.com/GarageInc/governance-bonds',
     blurb: 'Governance bonds: lock custom or UNI-v2 LP tokens, receive voting power.',
     language: 'TypeScript',
+    personal: true,
+  },
+  {
+    name: 'defi-project-template',
+    url: 'https://github.com/GarageInc/defi-project-template',
+    blurb: 'DeFi dapp skeleton with React, MetaMask and ethers.',
+    language: 'TypeScript',
+    personal: true,
   },
   {
     name: 'photo-print',
     url: 'https://github.com/GarageInc/photo-print',
     blurb: 'Photo print orders: web, admin, warehouse pull agent for Epson L8050.',
     language: 'TypeScript',
+    personal: true,
   },
   {
     name: 'fintech-agent-boilerplate',
     url: 'https://github.com/GarageInc/fintech-agent-boilerplate',
     blurb: 'Agent-ready boilerplate for web, blockchain and financial apps.',
     language: 'Shell',
+    personal: true,
   },
   {
     name: 'telegram-bot-boilerplate',
     url: 'https://github.com/GarageInc/telegram-bot-boilerplate',
     blurb: 'Grammy bots with menus and updatable messages.',
     language: 'TypeScript',
+    personal: true,
   },
   {
     name: 'squid-indexer',
     url: 'https://github.com/GarageInc/squid-indexer',
-    blurb: 'On-chain indexer built with Subsquid.',
+    blurb: 'Subsquid starter that indexes Kusama transfers and serves them over GraphQL.',
     language: 'TypeScript',
+    personal: true,
   },
 ];
 

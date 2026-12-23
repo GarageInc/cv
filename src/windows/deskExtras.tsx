@@ -86,7 +86,11 @@ export function ExplorerPanel() {
   const address = place === 'desktop' ? 'My Computer' : place === 'repos' ? 'My Computer\\GitHub' : 'My Computer\\npm';
   const rows =
     place === 'repos'
-      ? deskRepos.map((repo) => ({ name: repo.name, detail: repo.language, url: repo.url }))
+      ? deskRepos.map((repo) => ({
+          name: repo.name,
+          detail: repo.personal ? `${repo.language} · personal` : repo.language,
+          url: repo.url,
+        }))
       : place === 'npm'
         ? deskPackages.map((pkg) => ({ name: pkg.name, detail: pkg.version, url: pkg.url }))
         : [];

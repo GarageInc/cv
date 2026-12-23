@@ -366,6 +366,10 @@ a {
   background: var(--face);
 }
 
+.xp-status a {
+  color: #0000ee;
+}
+
 .panel,
 .split-main,
 .skills-panel,
@@ -471,6 +475,19 @@ a {
 
 .repo-list a + span {
   margin-left: 8px;
+}
+
+.repo-note {
+  margin: 0 0 6px;
+  color: #333;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.repo-tag {
+  margin-left: 8px;
+  color: #003399;
+  font-size: 11px;
 }
 
 .product-list p,
