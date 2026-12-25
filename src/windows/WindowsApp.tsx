@@ -1103,7 +1103,15 @@ function WindowsApp({ profile }: { profile: ResumeProfile }) {
           <h2>Experience</h2>
           {resumeData.experience.map((entry) => (
             <article key={entry.company}>
-              <h3>{entry.company}</h3>
+              <h3>
+                {entry.url ? (
+                  <a href={entry.url} target="_blank" rel="noopener noreferrer">
+                    {entry.company}
+                  </a>
+                ) : (
+                  entry.company
+                )}
+              </h3>
               {entry.roles.map((role) => (
                 <div key={role.title}>
                   <p>
