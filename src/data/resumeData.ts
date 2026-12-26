@@ -37,7 +37,7 @@ export const resumeData = {
 
   summary: [
     'Rinat builds trading systems in Go, Rust, Python and TypeScript, with NodeJS, React and Angular on the product side. In 13+ years has integrated payments for exchange operators and led a distributed team of 5-7. Has been tech lead and CTO three times. Besides trading bots built P2E games, MPC multisig wallets, and admin and CRM systems.',
-    'Recent products include the private swaps app https://app.silentswap.com, riskoff.ai for sentiment trading on HyperLiquid with agent wallets and bots, and the trading terminal https://trade.thepitapp.xyz/.',
+    'Recent products include the private swaps app https://app.silentswap.com, riskoff.ai for sentiment trading on HyperLiquid with agent wallets and bots, the trading terminal https://trade.thepitapp.xyz/, P2E games such as Tonchemy, the Cosmos chain platform https://shell.haqq.network/, XDEFI/CTRL wallets, the MPC wallet https://totalsig.com, https://ankr.com and https://santiment.net.',
     'Solves a problem before users notice it. Takes planning and implementation, and takes the blockers too.',
   ],
 
