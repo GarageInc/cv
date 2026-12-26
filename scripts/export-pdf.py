@@ -70,7 +70,21 @@ def export_pdf(path, anonymous=False):
 
     story.extend([Spacer(1, 7), HRFlowable(width='100%', thickness=1, color=BLUE),
                   heading('Professional Summary')])
-    story.extend(Paragraph(html(text), BODY) for text in resume['summary'])
+    summary = resume['summary']
+    if anonymous:
+        def anonymous_paragraph(text):
+            stripped = text.replace('Rinat ', '')
+            chars = list(stripped)
+            capitalize_next = True
+            for i, ch in enumerate(chars):
+                if capitalize_next and ch.isalpha():
+                    chars[i] = ch.upper()
+                    capitalize_next = False
+                elif ch in '.!?' and i + 1 < len(chars) and chars[i + 1].isspace():
+                    capitalize_next = True
+            return ''.join(chars)
+        summary = [anonymous_paragraph(text) for text in summary]
+    story.extend(Paragraph(html(text), BODY) for text in summary)
     story.append(heading('Technical Skills'))
     for group in resume['skills']:
         story.append(Paragraph(f'<b>{html(group["category"])}</b> &nbsp; {html(", ".join(group["skills"]))}', DETAIL))

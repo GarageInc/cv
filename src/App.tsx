@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { resumeData } from './data/resumeData';
+import { resumeData, resumeSummary } from './data/resumeData';
 import type { ResumeProfile } from './data/profileData';
 import { exportPdf } from './exportPdf';
 
@@ -97,7 +97,7 @@ function App({ profile }: { profile?: ResumeProfile }) {
         {/* Professional Summary */}
         <section className="doc-section" id="summary">
           <h2 className="doc-section-title">Professional Summary</h2>
-          {resumeData.summary.map((para, i) => (
+          {resumeSummary(Boolean(profile)).map((para, i) => (
             <p key={i} className="doc-summary">{para}</p>
           ))}
         </section>

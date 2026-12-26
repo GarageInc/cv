@@ -36,15 +36,14 @@ export const resumeData = {
   title: 'Staff Backend Engineer | Forward Deployed Engineer',
 
   summary: [
-    'He builds trading systems in Go, Rust, Python and TypeScript, with NodeJS, React and Angular on the product side. In 13+ years he has integrated payments for exchange operators and led a distributed team of 5-7. He has been tech lead and CTO three times. Besides trading bots he built P2E games, MPC multisig wallets, and admin and CRM systems.',
+    'Rinat builds trading systems in Go, Rust, Python and TypeScript, with NodeJS, React and Angular on the product side. In 13+ years has integrated payments for exchange operators and led a distributed team of 5-7. Has been tech lead and CTO three times. Besides trading bots built P2E games, MPC multisig wallets, and admin and CRM systems.',
     'Recent products include the private swaps app https://app.silentswap.com, riskoff.ai for sentiment trading on HyperLiquid with agent wallets and bots, and the trading terminal https://trade.thepitapp.xyz/.',
-    'He solves a problem before users notice it. He takes planning and implementation on himself, and he takes the blockers too.',
+    'Solves a problem before users notice it. Takes planning and implementation, and takes the blockers too.',
   ],
 
   about: [
-    'He has built trading systems, wallets and exchanges since 2013. A language model writes code faster than he can. In 12 years he has worked on the product side: finding the problem that matters, choosing what to build, and checking the result against how a person will use it.',
-    'He has led developers. That means getting people who think differently to ship one product.',
-    'He solves a problem before users notice it. He takes planning and implementation on himself, and he takes the blockers too.',
+    'Rinat has built trading systems, wallets and exchanges since 2013. A language model writes code faster. In 12 years the work has been on the product side: finding the problem that matters, choosing what to build, and checking the result against how a person will use it.',
+    'Has led developers, getting people who think differently to ship one product. Solves a problem before users notice it, takes planning and implementation, and takes the blockers too.',
   ],
 
   experience: [
@@ -272,3 +271,13 @@ export const resumeData = {
     },
   ] as Recommendation[],
 };
+
+function anonymousParagraph(text: string) {
+  const stripped = text.replace(/\bRinat /g, '');
+  return stripped.replace(/(^|[.!?]\s+)([a-z])/g, (_, prefix: string, letter: string) => prefix + letter.toUpperCase());
+}
+
+export function resumeSummary(named: boolean) {
+  if (named) return resumeData.summary;
+  return resumeData.summary.map(anonymousParagraph);
+}

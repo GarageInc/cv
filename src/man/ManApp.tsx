@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { resumeData } from '../data/resumeData';
+import { resumeData, resumeSummary } from '../data/resumeData';
 import type { ResumeProfile } from '../data/profileData';
 import { exportPdf } from '../exportPdf';
 
@@ -88,7 +88,7 @@ function ManApp({ profile }: { profile?: ResumeProfile }) {
 
         <section aria-labelledby="description-heading">
           <h1 id="description-heading">DESCRIPTION</h1>
-          {resumeData.summary.map((para, i) => (
+          {resumeSummary(Boolean(profile)).map((para, i) => (
             <p key={i} className="subtext">
               {para}
             </p>
