@@ -45,8 +45,8 @@ a {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #1d6fd0;
-  background-position: center 62%;
+  background-color: #2f86d6;
+  background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
 }
@@ -815,7 +815,7 @@ a {
 
   .wallpaper {
     position: fixed;
-    background-position: center 72%;
+    background-position: center;
   }
 
   .mobile-stack {
@@ -1176,6 +1176,10 @@ a {
 .theme-swatch.is-blue { background: #245edc; }
 .theme-swatch.is-olive { background: #6b7c3a; }
 .theme-swatch.is-silver { background: #c5c9d1; }
+
+.wallpaper-credit {
+  margin: 10px 0 0;
+}
 
 .mines {
   padding: 10px;

@@ -75,6 +75,12 @@ export function DisplayPanel({
           Preview
         </button>
       </fieldset>
+      <p className="wallpaper-credit">
+        Desktop photo: Marco Rosanova, Xp Reloaded, CC BY 3.0.{' '}
+        <a href="https://commons.wikimedia.org/wiki/File:Xp_Reloaded_(67866923).jpeg" target="_blank" rel="noopener noreferrer">
+          Photo source
+        </a>
+      </p>
     </div>
   );
 }
