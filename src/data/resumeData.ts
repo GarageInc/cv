@@ -36,15 +36,15 @@ export const resumeData = {
   title: 'Staff Backend Engineer | Forward Deployed Engineer',
 
   summary: [
-    'I build trading systems in Go, Rust, Python and TypeScript, with NodeJS, React and Angular on the product side. In 13+ years I have integrated payments for exchange operators and led a distributed team of 5-7. I have been tech lead and CTO three times. Besides trading bots I built P2E games, MPC multisig wallets, and admin and CRM systems.',
+    'He builds trading systems in Go, Rust, Python and TypeScript, with NodeJS, React and Angular on the product side. In 13+ years he has integrated payments for exchange operators and led a distributed team of 5-7. He has been tech lead and CTO three times. Besides trading bots he built P2E games, MPC multisig wallets, and admin and CRM systems.',
     'Recent products include the private swaps app https://app.silentswap.com, riskoff.ai for sentiment trading on HyperLiquid with agent wallets and bots, and the trading terminal https://trade.thepitapp.xyz/.',
-    'I solve a problem before users notice it. I take planning and implementation on myself, and I take the blockers too.',
+    'He solves a problem before users notice it. He takes planning and implementation on himself, and he takes the blockers too.',
   ],
 
   about: [
-    'I have built trading systems, wallets and exchanges since 2013. A language model writes code faster than I can. In 12 years I have worked on the product side: finding the problem that matters, choosing what to build, and checking the result against how a person will use it.',
-    'I have led developers. That means getting people who think differently to ship one product.',
-    'I solve a problem before users notice it. I take planning and implementation on myself, and I take the blockers too.',
+    'He has built trading systems, wallets and exchanges since 2013. A language model writes code faster than he can. In 12 years he has worked on the product side: finding the problem that matters, choosing what to build, and checking the result against how a person will use it.',
+    'He has led developers. That means getting people who think differently to ship one product.',
+    'He solves a problem before users notice it. He takes planning and implementation on himself, and he takes the blockers too.',
   ],
 
   experience: [
